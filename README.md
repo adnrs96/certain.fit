@@ -229,11 +229,10 @@ refers to his previous coaches; those historical references are intentional.
 
 ### Homepage focus and booking-button animation
 
-`HomeOfferingIntro.tsx` opens the homepage with its only `h1`: "Holistic Weight &
-Lifestyle Management", followed by "for Technology Professionals" and the
-supporting line "Nutrition, movement, sleep and stress—connected, not treated in
-isolation." `HomeStoryIntro.tsx` follows with Akshat's story, an `h2`, and the
-actual before and after photographs. On mobile, the photos come before the
+`HomeStoryIntro.tsx` opens the homepage with its only `h1`: "I want to help you
+become" followed by "The Best Version of Yourself" in larger serif type.
+The previous standalone holistic offering section has been removed. The hero
+includes Akshat's story and actual before and after photographs. On mobile, the photos come before the
 supporting story paragraphs. The Read my story action opens `/coach`;
 Get in touch opens the shared WhatsApp destination. Keep both buttons side by
 side on small screens with readable labels, adequate tap targets, and no overflow.
@@ -250,10 +249,8 @@ uncertainties. Managing your fitness goals shouldn't be." The supporting copy
 describes the structured, personalised programme across nutrition, movement,
 sleep and stress, adapted to food preferences, routine and real life. The motto
 belongs to this programme introduction. The opening uses the greeting
-"Hi, I'm Akshat" above the headline "15 years of obesity made me think I was
-the problem", with no separate subtitle or repeated greeting in the story.
-The headline wraps naturally; the greeting uses a handwritten,
-slightly tilted style with a blue marker underline.
+"Hi, I'm Akshat" above the headline, with no repeated greeting in the story.
+The headline wraps naturally; the greeting uses a restrained handwritten style.
 Keep this introduction short, with
 one primary How it works button linking to `/how-it-works` and a compact
 programme illustration. Keep detailed service copy below the hero; do not
