@@ -230,11 +230,9 @@ refers to his previous coaches; those historical references are intentional.
 ### Homepage focus and booking-button animation
 
 `HomeStoryIntro.tsx` opens the homepage with its only `h1`: "I want to help you
-become" followed by "The Best Version of Yourself" in larger, restrained sans-serif type.
+become" followed by "The Best Version of Yourself" in larger serif type.
 The previous standalone holistic offering section has been removed. The hero
-uses an existing portrait as a decorative full-bleed backdrop with dark overlays,
-warm gold accents, and Health, Confidence and Freedom pillars. Story copy and
-actual before and after photographs follow beneath it. On mobile, the photos come before the
+includes Akshat's story and actual before and after photographs. On mobile, the photos come before the
 supporting story paragraphs. The Read my story action opens `/coach`;
 Get in touch opens the shared WhatsApp destination. Keep both buttons side by
 side on small screens with readable labels, adequate tap targets, and no overflow.
