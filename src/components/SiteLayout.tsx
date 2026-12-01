@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import MobileCTA from "@/components/MobileCTA";
 import { initializeWebsite } from "@/lib/website";
 import { initializeEstimator } from "@/lib/estimator";
-import { legacySectionRoutes, sitePages } from "@/lib/site-pages";
+import { certainAppPath, legacySectionRoutes, sitePages } from "@/lib/site-pages";
 import "@/App.css";
 import "@/components/estimator.css";
 
@@ -15,11 +15,13 @@ const SiteLayout = () => {
   const previousPath = useRef<string>();
   const location = useLocation();
   const navigate = useNavigate();
+  const pathname = location.pathname.replace(/\/$/, "") || "/";
   const isHome = location.pathname === "/";
+  const isShowcase = isHome || pathname === certainAppPath;
   const pageTitle =
-    location.pathname === "/start-journey"
+    pathname === "/start-journey"
       ? "Work with Akshat"
-      : sitePages.find((page) => page.path === location.pathname)?.title;
+      : sitePages.find((page) => page.path === pathname)?.title;
 
   useEffect(() => {
     const target = isHome && legacySectionRoutes[location.hash];
@@ -56,7 +58,7 @@ const SiteLayout = () => {
   }, [pageTitle]);
 
   return (
-    <div ref={root} className="certain-website">
+    <div ref={root} className={isShowcase ? "certain-website showcase-site" : "certain-website"}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -65,12 +67,12 @@ const SiteLayout = () => {
         ref={main}
         id="main"
         tabIndex={-1}
-        className={isHome ? undefined : "page-main"}
+        className={isShowcase ? undefined : "page-main"}
       >
         <Outlet />
       </main>
       <Footer />
-      <MobileCTA />
+      {!isShowcase && <MobileCTA />}
     </div>
   );
 };

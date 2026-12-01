@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -6,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SiteLayout from "./components/SiteLayout";
+import CertainApp from "./pages/CertainApp";
 import Coach from "./pages/Coach";
 import HowItWorks from "./pages/HowItWorks";
 import Journal from "./pages/Journal";
@@ -13,8 +15,10 @@ import Timeline from "./pages/Timeline";
 import Programme from "./pages/Programme";
 import Journey from "./pages/Journey";
 import FAQ from "./pages/FAQ";
+import { certainAppPath } from "./lib/site-pages";
 
 const queryClient = new QueryClient();
+const ClientApp = lazy(() => import("./client-app/ClientApp"));
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -23,8 +27,17 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          <Route
+            path="/app/*"
+            element={
+              <Suspense fallback={<p role="status">Loading the client app...</p>}>
+                <ClientApp />
+              </Suspense>
+            }
+          />
           <Route element={<SiteLayout />}>
             <Route path="/" element={<Index />} />
+            <Route path={certainAppPath} element={<CertainApp />} />
             <Route path="/coach" element={<Coach />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/journal" element={<Journal />} />

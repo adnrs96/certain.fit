@@ -66,18 +66,98 @@ The GitHub repository's `main` branch is connected to Vercel. Pushing a commit
 to `main` triggers a production deployment. Confirm that the Vercel commit
 status is successful before checking the public website.
 
+### Client app preview
+
+Run `npm run dev`, then open **Certain App** from the coaching site's header or
+footer. The public `/certain-app` page introduces the features; **Explore app
+preview** opens `/app`, which has its own navigation and example data. The
+coaching offer remains at `/programme`.
+
+| URL | Preview |
+|---|---|
+| `/app` | Welcome, compact daily targets, and a programme shortcut |
+| `/app/workouts` | Opens Certain's native Workouts tab; an optional `?routine=push`, `pull`, or `legs` shows a selected routine |
+| `/app/programme` | Weekly plan, coach directive, habits, measurements, and front/side photo previews |
+| `/app/nutrition` | Example daily calorie, protein, and step targets and editable example totals |
+
+### Certain native workout tracker
+
+The existing SwiftUI project is a sibling of this website in the combined workspace:
+`../StrongClone/StrongClone.xcodeproj`. Open it in Xcode and run the **StrongClone**
+scheme on an iPhone or iOS simulator. The installed app is named **Certain**.
+If you change `../StrongClone/project.yml`, run `xcodegen generate` from
+`../StrongClone` to regenerate the Xcode project before building. Keep the
+bundle ID used by the installed app so it keeps the same workout data container.
+
+The native app has Home, Workouts, Programme, and Nutrition tabs. Workouts uses
+the existing `WorkoutStore`, active logger, routines, history, and exercise
+library. Open a built-in exercise's **About** page from the library or by
+tapping its name during a workout to see its written guide and form video.
+Programme uses the same store for habits and body measurements.
+Coach directives and nutrition targets are examples; photo previews aren't saved.
+
+Open **My programme → Week** to see a Monday-to-Sunday schedule using the
+existing Push, Pull and Legs routines on Monday, Wednesday and Friday. A
+training day opens the matching saved routine inside **Workouts**. Check the
+exercise list, then tap **Start workout**; choosing a day alone does not start
+a session. Rest days are not links. If a workout is already active, the same
+routine offers **Resume workout**; a different routine waits until the current
+one has ended. The week is a repeating example, not a coach-assigned calendar.
+
+On iOS, **Open Certain Workouts** on `/app/workouts` sends
+`certainfitness://workouts` to the installed Certain app and opens the Workouts
+root. Selecting a day in the web preview instead sends
+`certainfitness://workouts/push`, `/pull`, or `/legs` from the associated
+Workouts detail page. The native app resolves these names against saved routines;
+it does not recreate a removed routine. Accept iOS's **Open** prompt if it appears.
+With the app installed on a booted simulator, the equivalent library check is
+`xcrun simctl openurl booted certainfitness://workouts`. No third-party Strong
+app, template, or API is used, and the website doesn't store workout logs.
+
+The website's coach directive, measurements, and targets are example data in
+`src/client-app/content.ts`. Habit checks, nutrition edits, and selected photos
+stay in memory while navigating the web preview and reset on refresh.
+
+### Client app design references
+
+The client app, its web preview, and the public Home and Certain App landing
+pages use black, charcoal, and orange (`#FF6A12`). The in-depth coaching pages
+retain their own styling. Use dark text on filled orange buttons and reserve orange fills for
+the current tab, the primary action, and sets still to be logged.
+
+| Public reference | Pattern used in Certain |
+|---|---|
+| [Kinobody app website, Inside the app](https://app.kinobody.com/) | In-session timer; exercise cards with tap-to-log set chips, prior set numbers, swap and history shortcuts, and a bottom finish action |
+| [Google Play listing and screenshot gallery](https://play.google.com/store/apps/details?id=com.ios.kinobody&hl=en) | Floating four-tab navigation, daily target tiles at the top of Home, a searchable workout library, and separate body and lifting views |
+| [Apple App Store listing](https://apps.apple.com/id/app/kinobody-fitness/id6503604444) | Short path from a routine to logging and progress instead of a separate tracker |
+| [ScreensDesign public showcase](https://screensdesign.com/showcase/kinobody-fitness) | High-contrast black and orange, charcoal cards, and one obvious primary action per view |
+
+Certain keeps its own copy, icons, and coaching model. No reference images,
+training templates, sign-up flow, or paywall are bundled. On iOS, **Programme**
+groups the coach focus with **Week**, **Habits**, **Body**, and **Lifts**. **Workouts**
+offers searchable **Routines** and **Quick start**. Start a routine, tap a set,
+then enter reps and weight. **Log all remaining working sets** applies only to
+unlogged normal sets on that lift, not warm-ups or sets already logged. The
+exercise menu still exposes the original set table and gym keyboard; timed
+and cardio exercises use that table directly. The web preview hands off
+workout logging to the native app rather than maintaining a second log.
+
 ### Website pages
 
-The homepage combines a personal transformation introduction, programme introduction,
-Personally guided by Akshat offering, and closing invitation.
-React Router handles navigation without reloading the application,
-and the header highlights the current page.
+The homepage keeps the black-and-orange showcase layout with Akshat’s original
+introduction and transformation photos, the CERTAIN System, the founder-led
+offer, and the closing invitation. The app and founder’s story remain linked
+from the Explore cards.
+Certain App has a matching hero with an illustrative phone, a preview CTA, and
+four feature links. React Router updates the header's current-page state without
+reloading the application.
 
 | URL | Content | Page component |
 |---|---|---|
-| `/` | Story and transformation preview, floating programme preview, Personally guided by Akshat offering, and closing invitation | `src/pages/Index.tsx` |
+| `/` | Akshat’s story, the CERTAIN System, the coaching offer, and links to Certain App and the timeline | `src/pages/Index.tsx` |
+| `/certain-app` | App overview, illustrated weekly plan, and links to the four preview screens | `src/pages/CertainApp.tsx` |
 | `/coach` | Akshat’s story and why he founded CERTAIN | `src/pages/Coach.tsx` |
-| `/how-it-works` | Whole-person health philosophy and diagram, six coaching areas, and discovery call | `src/pages/HowItWorks.tsx` |
+| `/how-it-works` | Legacy direct link to the coaching philosophy, six coaching areas, and discovery call | `src/pages/HowItWorks.tsx` |
 | `/journal` | The Growth Journal chapters and examples | `src/pages/Journal.tsx` |
 | `/timeline` | Personal timeline estimator | `src/pages/Timeline.tsx` |
 | `/programme` | Six coaching areas, included support, and learning as you progress | `src/pages/Programme.tsx` |
@@ -92,10 +172,10 @@ breadcrumb row; browsing and return navigation belong in the top navigation.
 `src/lib/site-pages.ts` defines navigation labels and redirects old homepage
 section links such as `/#journal` to the corresponding page.
 
-`src/components/ProgrammeSection.tsx` is shared by the homepage and the
-standalone Programme page. Update the offering in this component so both
-locations stay consistent. It uses an `h2` on the homepage and an `h1` on
-the standalone page, preserving one primary heading per page.
+`src/components/ProgrammeSection.tsx` owns the offering copy on Home and the
+standalone Programme page. Home sets `appearance="showcase"` for the dark
+buttons and includes a link to the standalone page. Change the shared content
+in one place.
 `src/components/WorkAreasSection.tsx` owns the six coaching areas and the
 learning promise. It appears after the feedback loop on How it works
 and after the offer on the standalone Programme page, not on the homepage.
@@ -136,11 +216,10 @@ visible content without scrolling to reveal it, one `h1`, working section links,
 animated data/figure under normal motion, and a complete static final pose with
 reduced motion. No pause buttons should be introduced.
 
-The homepage passes `showDetailsLink` to show a **Know more** link to
-`/programme`. The programme route remains available directly and in the footer,
-but is intentionally excluded from both desktop and mobile header navigation.
-Journal is also excluded from header navigation; its route, footer link,
-and clickable Growth Journal programme preview remain available.
+The programme route remains available directly and in the footer, but is
+intentionally excluded from both desktop and mobile header navigation.
+The Growth Journal is also excluded from the header; its route and footer link
+remain available.
 The estimator's navigation and entry actions are labelled **How long will it take?**;
 keep the existing `/timeline` route so shared links continue working.
 
@@ -208,8 +287,7 @@ only the estimate summary via browser history state (no query parameters or
 external health-data handoff).
 
 All booking links use `src/components/ConversationLink.tsx`, normally labelled
-**Start a free conversation**; the opening story uses its `label` prop for
-**Get in touch** beside Read my story. Update `conversationUrl` in
+**Start a free conversation**; the homepage hero uses **Get in touch**. Update `conversationUrl` in
 `src/lib/site-pages.ts` to change the WhatsApp destination everywhere. The
 current destination is a direct `wa.me` chat link to the same account verified
 from the supplied WhatsApp Business short link. Keep one shared destination,
@@ -218,8 +296,8 @@ intended contact and the correct app/Web chat destination on desktop and mobile;
 an HTTP 200 alone does not prove a chat link works. These are normal external links;
 they do not append estimator answers, form entries, or prefilled health data.
 Styled conversation buttons display a WhatsApp icon; text-only footer links
-and the narrow sticky action remain compact. To verify a change, check the homepage's opening Get in touch and closing conversation actions, the
-standalone programme's booking action, desktop/mobile navigation, and the story
+and the narrow sticky action remain compact. To verify a change, check the
+homepage hero, standalone programme's booking action, desktop/mobile navigation, and the story
 page's conversation link, then open the destination without sending a message.
 
 The current offering is personally delivered by Akshat. Keep programme,
@@ -227,77 +305,21 @@ contact-form, FAQ, estimator, and navigation copy founder-led rather than
 suggesting an assigned coach or a pool of coaches. The founder’s story still
 refers to his previous coaches; those historical references are intentional.
 
-### Homepage focus and booking-button animation
+### Landing pages and story assets
 
-`HomeStoryIntro.tsx` opens the homepage with its only `h1`: "I want to help you
-become" followed by "The Best Version of Yourself" in larger serif type.
-The previous standalone holistic offering section has been removed. The hero
-includes Akshat's story and actual before and after photographs. On mobile, the photos come before the
-supporting story paragraphs. The Read my story action opens `/coach`;
-Get in touch opens the shared WhatsApp destination. Keep both buttons side by
-side on small screens with readable labels, adequate tap targets, and no overflow.
-`TransformationPhotos.tsx` shares the photo pair, descriptive alt text, intrinsic
-dimensions, and compact between-photo ~40 kg marker with the full story.
-Its CSS preserves the story's existing framed-photo design. Do not duplicate the
-photo markup or regenerate the images when changing either placement.
-The homepage adds a handwritten "FAANG Senior SWE" annotation and curved arrow
-pointing to the Now photo; this stays outside the shared photo component.
+`src/pages/Showcase.css` scopes the dark header and landing-page styles to
+Home and Certain App. Keep the homepage story, system, offer, and closing in
+separate sections rather than merging their copy into one block. The system’s
+daily-plan preview links to Certain App, and the journal preview links to
+`/journal`; neither reintroduces How it works into the homepage or navigation.
+The Certain App hero uses a CSS phone illustration, not a client screenshot
+or a download link. Keep the primary action before the artwork on narrow screens.
+The detailed story, programme offering, FAQ and Growth Journal remain on their
+own routes. The home cards and shared navigation still reach them.
 
-The existing programme hero follows this personal introduction, with an `h2`
-reading "Introducing, The CERTAIN System". Its lead is "Because life is full of
-uncertainties. Managing your fitness goals shouldn't be." The supporting copy
-describes the structured, personalised programme across nutrition, movement,
-sleep and stress, adapted to food preferences, routine and real life. The motto
-belongs to this programme introduction. The opening uses the greeting
-"Hi, I'm Akshat" above the headline, with no repeated greeting in the story.
-The headline wraps naturally; the greeting uses a restrained handwritten style.
-Keep this introduction short, with
-one primary How it works button linking to `/how-it-works` and a compact
-programme illustration. Keep detailed service copy below the hero; do not
-add a trust list, more mockup panels, or a separate timeline promotion.
-The timeline remains accessible through navigation and the closing section.
-`src/components/HeroProgrammeVisual.tsx` renders a daily-plan app preview,
-The Growth Journal, and a small check-in note using HTML/CSS rather than a
-founder photo. The app is an illustrative programme preview, not a live
-application, download, or new data-storage feature. Its link opens How it works;
-the journal opens `/journal`. Keep the foreground objects sparse and their
-labels unobscured. Founder photographs belong in the opening story preview and
-full story, not among the floating programme objects.
-The How it works button occupies the programme hero's main action slot,
-replacing its conversation action. Do not duplicate it under the mockup or
-expertise card. Get in touch is already available in the opening story section.
-The programme hero intentionally has no secondary Before and after
-button; the opening Read my story action and shared navigation still reach `/coach`.
-The Personally guided by Akshat offering is the homepage's third section,
-immediately after the story and programme introduction.
-At 880px and below, the headline, introduction, preview, and conversation
-actions stack in that order. The new story preview intentionally comes first;
-do not force the entire programme introduction into the initial mobile viewport.
-Keep its primary How it works action visible and unobstructed when scrolled into view.
-The closing message is "Your weight-loss journey. Built on understanding you."
-Its supporting copy connects food, movement, sleep, stress and everyday life
-to the awareness and skills clients can use beyond coaching.
-The old founder-led eyebrow and “Skills for life” programme
-subtitle have been removed.
-
-`src/components/FloatingMotion.tsx` wraps the hero preview and coaching-area cards.
-There are no visible pause/play controls. `FloatingMotion.css` supplies gentle
-vertical motion; the card styles add hover treatment without hiding content.
-Reduced-motion preferences stop the animation.
-When editing, check continuous motion in each section, keyboard focus on both
-preview links, hover treatment, reduced motion, and non-overlapping cards at
-mobile, tablet, and desktop widths.
-
-The journal is consistently called The Growth Journal in its page title,
-cover, hero preview, offering, footer, discovery flow, and starting-point copy.
-Its chapters and keyboard-accessible tab navigation are unchanged.
-
-`src/components/ExpertiseSummary.tsx` displays the compact Globally Recognised
-Expertise section above the preview in the desktop hero's right column.
-On mobile it follows the conversation actions, keeping the WhatsApp action
-visible without scrolling. `src/lib/coach-credentials.ts` is the shared source
-for its summary and the full qualifications on Our story. The summary links
-to `/coach#qualifications`; preserve that anchor when changing the story layout.
+`src/components/TransformationPhotos.tsx` owns the story's photo pair,
+descriptive alt text, intrinsic dimensions, and compact ~40 kg marker.
+Preserve `/coach#qualifications` and the existing coaching credentials.
 
 The story's `founder-photo-pair` is a three-column grid: before photo, compact
 ~40 kg marker, after photo. Keep the marker inside the gap at all widths;
@@ -315,16 +337,14 @@ asset from its original. Verify the actual photographs, correct intrinsic image
 dimensions, loaded assets, and the between-photo marker on desktop and mobile.
 
 `ConversationLink` supplies the shared `conversation-link` class. Styled
-conversation buttons have an always-visible blue halo with a continuous gentle
+conversation buttons on the in-depth pages have a blue halo with a gentle
 glow cycle. The glow never fades to zero, has no delayed start or finite run,
 and remains visible in hover/focus states. Reduced motion retains the steady
 halo without the cycle. Text-only conversation links use a static text glow.
 The non-interactive pseudo-element does not move or obstruct the label.
-Check the glow both on entry and after several cycles, then the programme CTA at
-320px/375px, preview layout, hover/focus, reduced motion, and the unchanged
-WhatsApp destination after edits. Check that the preview links work,
-the Read my story button opens `/coach`, and the mobile menu still closes on
-selection and Escape.
+The two dark landing pages instead use a solid orange CTA. Verify header links
+on desktop and mobile, that the menu closes on selection and Escape, and that
+the app preview and WhatsApp links still point to the intended destinations.
 
 ### Initial page visibility
 
@@ -334,23 +354,10 @@ for existing decorative hooks; no scroll observer or opacity rule hides them.
 The hero has no text-entry fade, and journal handwriting and example messages
 do not wait for reveal animations. Keep deliberate `[hidden]` states for inactive
 tabs, form steps, and menus; those are interaction controls, not scroll reveals.
-The homepage moves straight from the story preview to the programme introduction
-and Personally guided by Akshat offering. The Read my story action leads to the
-transformation photographs at `/coach`. Header, mobile-menu, and footer links
-use the Before and after label;
-the existing `/coach` route is preserved. Verify every page without scrolling first,
-both transformation photos on initial desktop/mobile load, and the story link
-and programme actions on a small 320px by 568px screen. Floating previews, coaching-card motion,
-WhatsApp glow, and sticky-action scroll behaviour remain independent.
-
-The compact Globally Recognised Expertise card uses two locally bundled official
-provider logos, not three certificate titles. Its text explains Akshat's training
-with each provider; it does not imply programme endorsement or partnership.
-Full qualification titles remain at `/coach#qualifications`. Logo sources:
-`https://www.nfna.in/wp-content/uploads/2026/01/cropped-final_logo_coloured.png`
-and `https://assets.precisionnutrition.com/2020/09/pn-logo-mark-blue-text-gray-small.png`.
-Keep each logo's proportions and colours, readable provider alt text, and the
-qualifications link. Check both image loading and small-screen layout after edits.
+Verify both landing pages and their primary links at 320px and desktop widths.
+The `/coach` route still shows the transformation photos and the qualifications.
+Coaching-card motion, WhatsApp glow, and sticky actions on the in-depth pages
+remain independent.
 
 ### Coaching cadence and feedback-loop animation
 

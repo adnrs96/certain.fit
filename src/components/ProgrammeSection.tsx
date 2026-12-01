@@ -4,11 +4,13 @@ import ConversationLink from "@/components/ConversationLink";
 interface ProgrammeSectionProps {
   headingLevel?: "h1" | "h2";
   showDetailsLink?: boolean;
+  appearance?: "default" | "showcase";
 }
 
 const ProgrammeSection = ({
   headingLevel: Heading = "h2",
   showDetailsLink = false,
+  appearance = "default",
 }: ProgrammeSectionProps) => (
   <section className="programme" id="programme">
     <div className="container">
@@ -23,7 +25,7 @@ const ProgrammeSection = ({
           <span className="offer-badge">FOUNDING COHORT</span>
           <h3>The CERTAIN programme</h3>
           <p className="offer-sub">Founder-led support, for a small founding group.</p>
-          <ul className="offer-list">
+          <ul className="offer-list" role="list">
             <li>Work directly with me, Akshat, from Day 0</li>
             <li>Your Growth Journal, from My Story to My Future</li>
             <li>A food and movement plan built around your real week</li>
@@ -35,11 +37,11 @@ const ProgrammeSection = ({
           </ul>
           <div className="offer-actions">
             {showDetailsLink && (
-              <Link className="btn-ghost-lg on-dark" to="/programme">
+              <Link className={appearance === "showcase" ? "showcase-secondary" : "btn-ghost-lg on-dark"} to="/programme">
                 Know more
               </Link>
             )}
-            <ConversationLink className="btn-ocean-lg on-dark" />
+            <ConversationLink className={appearance === "showcase" ? "showcase-primary" : "btn-ocean-lg on-dark"} />
           </div>
           <p className="offer-small">
             Starting a conversation is free, with no obligation.

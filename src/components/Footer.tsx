@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import ConversationLink from "@/components/ConversationLink";
+import { certainAppPath } from "@/lib/site-pages";
 
 const Footer = () => (
   <footer className="site-footer">
@@ -14,8 +16,8 @@ const Footer = () => (
         <div>
           <h2>Explore</h2>
           <Link to="/coach">Before and after</Link>
-          <Link to="/how-it-works">How it works</Link>
           <Link to="/journal">Growth Journal</Link>
+          <Link to={certainAppPath}>Certain App</Link>
         </div>
         <div>
           <h2>Get started</h2>
@@ -45,4 +47,3 @@ const Footer = () => (
 );
 
 export default Footer;
-import { Link } from "react-router-dom";
