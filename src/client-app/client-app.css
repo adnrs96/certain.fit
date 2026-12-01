@@ -93,6 +93,8 @@
   padding: 30px clamp(22px, 4vw, 58px) 65px;
 }
 .ca-main:focus { outline: none; }
+.ca-app-native { display: block; min-height: 100dvh; background: var(--ca-bg); }
+.ca-app-native .ca-main { padding: 18px 16px 27px; }
 .ca-topline {
   display: flex;
   align-items: center;
@@ -205,7 +207,7 @@
 .ca-card { min-width: 0; border: 1px solid var(--ca-line); border-radius: 15px; background: var(--ca-card); }
 .ca-panel { padding: clamp(15px, 2.4vw, 23px); }
 .ca-summary-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ca-week small, .ca-check-in-totals small { color: var(--ca-muted); font-size: 0.75rem; font-weight: 650; }
+.ca-check-in-totals small { color: var(--ca-muted); font-size: 0.75rem; font-weight: 650; }
 .ca-handoff { flex: 0 1 235px; align-self: center; }
 .ca-handoff p { margin-top: 7px; font-size: 0.78rem; }
 .ca-workout-feature h3 { margin: 7px 0 4px; font-size: 1rem; font-weight: 800; }
@@ -242,46 +244,7 @@
   font-weight: 700;
 }
 .ca-segments button[aria-pressed="true"] { color: var(--ca-on-accent); background: var(--ca-accent); }
-.ca-week-days { display: grid; gap: 5px; }
-.ca-day {
-  display: grid;
-  grid-template-columns: 44px auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 5px 10px;
-  border-radius: 9px;
-  color: var(--ca-muted);
-  font-size: 0.88rem;
-}
-.ca-day time { text-align: center; font-size: 0.7rem; line-height: 1.15; text-transform: uppercase; }
-.ca-day time strong { display: block; margin-top: 3px; font-size: 0.84rem; }
-.ca-day time[aria-current="date"], .ca-day-workout svg:not(.ca-day-arrow) { color: var(--ca-accent); }
-.ca-day-workout { color: var(--ca-text); background: var(--ca-raised); font-weight: 650; }
-.ca-day-workout:hover { background: #373737; }
-.ca-day-arrow { color: var(--ca-muted); }
 .ca-routine-detail p { margin-bottom: 14px; color: var(--ca-muted); }
-.ca-field { display: grid; align-content: start; gap: 5px; color: var(--ca-text); font-size: 0.82rem; font-weight: 750; }
-.ca-field input {
-  width: 100%;
-  min-width: 0;
-  min-height: 43px;
-  border: 1px solid #6c6c6c;
-  border-radius: 8px;
-  padding: 7px 9px;
-  background: var(--ca-bg);
-  color: var(--ca-text);
-  font-size: 1rem;
-}
-
-.ca-week {
-  flex: 0 1 215px;
-  border: 1px solid var(--ca-line);
-  border-radius: 13px;
-  padding: 13px 15px;
-  background: var(--ca-card);
-}
-.ca-week strong { font-size: 1.35rem; font-weight: 800; }
 .ca-app progress {
   display: block;
   width: 100%;
@@ -358,21 +321,13 @@
   font-size: 0.78rem;
 }
 .ca-photo-frame img { width: 100%; height: 100%; object-fit: contain; }
-.ca-photo-actions, .ca-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.ca-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .ca-photo-actions { margin-top: 6px; }
 .ca-photo-actions .ca-text-link { min-height: 38px; }
 .ca-photo-actions label { cursor: pointer; }
 .ca-photo-actions label:focus-within { outline: 2px solid var(--ca-accent); outline-offset: 3px; }
 .ca-form-error { color: #ffb8a9; font-size: 0.77rem; }
 
-.ca-nutrition-metric { padding: clamp(13px, 2.4vw, 19px); }
-.ca-nutrition-metric h3 { margin-top: 7px; color: var(--ca-muted); font-size: 0.85rem; font-weight: 750; }
-.ca-metric-reading { margin-top: 3px; line-height: 1.3; }
-.ca-metric-reading strong { font-size: clamp(1.35rem, 3.5vw, 2rem); font-weight: 800; }
-.ca-metric-reading span { color: var(--ca-muted); font-size: 0.78rem; }
-.ca-nutrition-metric .ca-muted { margin-top: 8px; }
-.ca-nutrition-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.ca-form-actions { margin-top: 14px; }
 
 @media (max-width: 780px) {
   .ca-app { display: block; background: var(--ca-bg); }
@@ -399,10 +354,9 @@
 }
 
 @media (max-width: 560px) {
-  .ca-workout-hero, .ca-programme-hero, .ca-nutrition-hero { flex-direction: column; align-items: stretch; gap: 16px; }
-  .ca-handoff, .ca-week { flex: auto; align-self: stretch; }
+  .ca-workout-hero { flex-direction: column; align-items: stretch; gap: 16px; }
+  .ca-handoff { flex: auto; align-self: stretch; }
   .ca-summary-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .ca-nutrition-inputs { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 350px) {

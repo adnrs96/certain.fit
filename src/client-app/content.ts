@@ -14,20 +14,6 @@ export const programmeWorkouts = {
 
 export type ProgrammeWorkoutId = keyof typeof programmeWorkouts;
 
-const weeklySchedule: readonly (ProgrammeWorkoutId | null)[] = [
-  "push", null, "pull", null, "legs", null, null,
-];
-
-export function getProgrammeWeek(today = new Date()) {
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
-  return weeklySchedule.map((workout, index) => {
-    const date = new Date(monday);
-    date.setDate(monday.getDate() + index);
-    return { date, workout, isToday: date.toDateString() === today.toDateString() };
-  });
-}
-
 export function isProgrammeWorkoutId(value: string | null): value is ProgrammeWorkoutId {
   return value !== null && Object.prototype.hasOwnProperty.call(programmeWorkouts, value);
 }
@@ -45,10 +31,6 @@ export const nutritionMetrics = [
   { id: "protein", name: "Protein", unit: "g", target: 130 },
   { id: "steps", name: "Steps", unit: "steps", target: 7500 },
 ] as const;
-
-export type NutritionTotals = Record<(typeof nutritionMetrics)[number]["id"], number>;
-
-export const exampleTotals: NutritionTotals = { calories: 1460, protein: 92, steps: 5240 };
 
 export const checkIns = [
   { week: "Week 1", weight: 79.6, waist: 86 },

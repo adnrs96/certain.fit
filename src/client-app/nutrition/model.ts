@@ -1,0 +1,220 @@
+import { z } from "zod";
+
+export const nutrientInfo = {
+  calories: { label: "Calories", unit: "kcal" },
+  protein: { label: "Protein", unit: "g" },
+  carbs: { label: "Carbs", unit: "g" },
+  fat: { label: "Fat", unit: "g" },
+  fiber: { label: "Fibre", unit: "g" },
+  sugar: { label: "Total sugar", unit: "g" },
+  saturatedFat: { label: "Saturated fat", unit: "g" },
+  sodium: { label: "Sodium", unit: "mg" },
+  calcium: { label: "Calcium", unit: "mg" },
+  iron: { label: "Iron", unit: "mg" },
+  magnesium: { label: "Magnesium", unit: "mg" },
+  potassium: { label: "Potassium", unit: "mg" },
+  zinc: { label: "Zinc", unit: "mg" },
+  vitaminC: { label: "Vitamin C", unit: "mg" },
+  vitaminB12: { label: "Vitamin B12", unit: "µg" },
+  vitaminD: { label: "Vitamin D", unit: "µg" },
+  folate: { label: "Folate", unit: "µg DFE" },
+  vitaminA: { label: "Vitamin A", unit: "µg RAE" },
+} as const;
+
+const value = z.number().finite().min(0).max(10_000_000);
+export const nutrientsSchema = z.object({
+  calories: value, protein: value.optional(), carbs: value.optional(), fat: value.optional(),
+  fiber: value.optional(), sugar: value.optional(), saturatedFat: value.optional(), sodium: value.optional(),
+  calcium: value.optional(), iron: value.optional(), magnesium: value.optional(), potassium: value.optional(),
+  zinc: value.optional(), vitaminC: value.optional(), vitaminB12: value.optional(), vitaminD: value.optional(),
+  folate: value.optional(), vitaminA: value.optional(),
+});
+
+export type Nutrient = keyof typeof nutrientInfo;
+export type Nutrients = z.infer<typeof nutrientsSchema>;
+export const nutrientKeys = Object.keys(nutrientInfo) as Nutrient[];
+export const macros = ["protein", "carbs", "fat"] as const;
+export const otherNutrients = ["fiber", "sugar", "saturatedFat", "sodium"] as const;
+export const mealSlots = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
+export type MealSlot = typeof mealSlots[number];
+export const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
+const dateKey = z.string().refine(isDayKey);
+const id = z.string().min(1).max(70);
+const name = z.string().trim().min(1).max(200);
+const amount = z.number().finite().min(0.1).max(5000);
+const videoId = z.string().regex(/^[A-Za-z0-9_-]{11}$/);
+
+export const foodSchema = z.object({
+  id, name, category: z.string().max(80), aliases: z.array(z.string()),
+  unit: z.enum(["g", "ml"]), portion: amount, portionLabel: z.string().max(80),
+  source: z.enum(["usda", "barcode", "manual"]), sourceId: z.string().max(70).optional(),
+  nutrients: nutrientsSchema,
+});
+export type Food = z.infer<typeof foodSchema>;
+const ingredientSchema = z.object({ food: foodSchema, amount });
+export type Ingredient = z.infer<typeof ingredientSchema>;
+
+const recipeSchema = z.object({
+  id, name, servings: z.number().int().min(1).max(50),
+  ingredients: z.array(ingredientSchema).min(1).max(40),
+  videoId: videoId.optional(),
+});
+export type Recipe = z.infer<typeof recipeSchema>;
+
+const entrySchema = z.object({
+  id, slot: z.enum(mealSlots), name, portion: z.string().max(90),
+  nutrients: nutrientsSchema, videoId: videoId.optional(), barcode: z.string().regex(/^\d{8,14}$/).optional(), plannedMeal: id.optional(),
+});
+export type DiaryEntry = z.infer<typeof entrySchema>;
+const daySchema = z.object({
+  entries: z.array(entrySchema).max(150),
+  complete: z.boolean(),
+});
+export type DiaryDay = z.infer<typeof daySchema>;
+
+const movement = z.enum(["push", "pull", "legs"]);
+const plannedMealSchema = z.object({
+  id, slot: z.enum(mealSlots), recipe: recipeSchema, servings: z.number().finite().min(0.1).max(50).default(1),
+});
+export type PlannedMeal = z.infer<typeof plannedMealSchema>;
+const planDaySchema = z.object({
+  movement: movement.nullable(), meals: z.array(plannedMealSchema).max(10), directive: z.string().max(500),
+  movementNote: z.string().max(300).optional(),
+  routineName: z.string().trim().min(1).max(100).optional(),
+}).refine((day) => !day.movement || !day.routineName, "Choose one workout for this day.");
+export type PlanDay = z.infer<typeof planDaySchema>;
+export type Movement = z.infer<typeof movement>;
+
+export const programmeWeekSchema = z.object({
+  version: z.literal(1),
+  monday: dateKey,
+  days: z.record(dateKey, planDaySchema),
+}).superRefine(({ monday, days }, ctx) => {
+  const allowed = Array.from({ length: 7 }, (_, index) => daysFrom(monday, index));
+  if (new Date(`${monday}T12:00:00`).getDay() !== 1 ||
+    allowed.some((day) => !Object.prototype.hasOwnProperty.call(days, day)) || Object.keys(days).length !== 7) {
+    ctx.addIssue({ code: "custom", message: "Include every date from Monday through Sunday, with no other dates." });
+  }
+});
+
+export const diarySchema = z.object({
+  version: z.literal(1),
+  days: z.record(dateKey, daySchema),
+  recipes: z.array(recipeSchema).max(120),
+  plan: z.record(dateKey, planDaySchema),
+  targets: z.object({ calories: z.number().int().min(1).max(10000), protein: z.number().int().min(1).max(1000) }),
+});
+export type Diary = z.infer<typeof diarySchema>;
+export const emptyDiary: Diary = { version: 1, days: {}, recipes: [], plan: {}, targets: { calories: 2100, protein: 130 } };
+export const blankDay: DiaryDay = { entries: [], complete: false };
+
+export function dayKey(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+export function isDayKey(day: string | null): day is string {
+  if (!day || !dayPattern.test(day)) return false;
+  const date = new Date(`${day}T12:00:00`);
+  return Number.isFinite(date.getTime()) && dayKey(date) === day;
+}
+
+export function daysFrom(day: string, offset: number) {
+  const date = new Date(`${day}T12:00:00`);
+  date.setDate(date.getDate() + offset);
+  return dayKey(date);
+}
+
+export function formatDay(day: string, options: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) {
+  return new Date(`${day}T12:00:00`).toLocaleDateString("en-IN", options);
+}
+
+export function number(value: number, precision = 1) {
+  return new Intl.NumberFormat("en-IN", { maximumFractionDigits: precision }).format(value);
+}
+
+export function scaled(nutrients: Nutrients, factor: number): Nutrients {
+  const result: Nutrients = { calories: nutrients.calories * factor };
+  for (const key of nutrientKeys) {
+    if (key !== "calories" && nutrients[key] !== undefined) result[key] = nutrients[key] * factor;
+  }
+  return result;
+}
+
+export function sumNutrients(rows: Nutrients[]): Nutrients {
+  const result: Nutrients = { calories: rows.reduce((total, row) => total + row.calories, 0) };
+  for (const key of nutrientKeys) {
+    if (key === "calories") continue;
+    const reading = nutrientReading(rows, key);
+    if (reading.complete && reading.amount !== undefined) result[key] = reading.amount;
+  }
+  return result;
+}
+
+export function nutrientReading(rows: Nutrients[], nutrient: Nutrient) {
+  const known = rows.flatMap((row) => row[nutrient] === undefined ? [] : [row[nutrient]]);
+  return {
+    amount: known.length ? known.reduce((total, value) => total + value, 0) : undefined,
+    complete: known.length > 0 && known.length === rows.length,
+  };
+}
+
+export function recipeNutrients(recipe: Recipe, servings = 1) {
+  return scaled(sumNutrients(recipe.ingredients.map(({ food, amount }) => scaled(food.nutrients, amount / 100))), servings / recipe.servings);
+}
+
+export function makeFoodEntry(food: Food, amount: number, slot: MealSlot): DiaryEntry {
+  return {
+    id: crypto.randomUUID(), slot, name: food.name, portion: `${number(amount)} ${food.unit}`,
+    nutrients: scaled(food.nutrients, amount / 100), barcode: food.source === "barcode" ? food.sourceId : undefined,
+  };
+}
+
+export function makeRecipeEntry(recipe: Recipe, servings: number, slot: MealSlot): DiaryEntry {
+  return {
+    id: crypto.randomUUID(), slot, name: recipe.name,
+    portion: `${number(servings)} ${servings === 1 ? "serving" : "servings"}`,
+    nutrients: recipeNutrients(recipe, servings), videoId: recipe.videoId,
+  };
+}
+
+export function youtubeVideoId(input: string) {
+  try {
+    const url = new URL(input.trim());
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.port) return undefined;
+    let id: string | null = null;
+    if (url.hostname === "youtu.be") id = url.pathname.split("/")[1];
+    if (["www.youtube.com", "youtube.com", "m.youtube.com"].includes(url.hostname)) {
+      if (url.pathname === "/watch") id = url.searchParams.get("v");
+      else if (url.pathname.startsWith("/shorts/") || url.pathname.startsWith("/embed/") || url.pathname.startsWith("/live/")) id = url.pathname.split("/")[2];
+    }
+    const result = videoId.safeParse(id);
+    return result.success ? result.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function planForDay(diary: Diary, date: string, fallback: Movement | null): PlanDay {
+  return diary.plan[date] ?? { movement: fallback, meals: [], directive: "" };
+}
+
+export function withEntry(diary: Diary, date: string, entry: DiaryEntry): Diary {
+  const day = diary.days[date] ?? blankDay;
+  return {
+    ...diary,
+    days: { ...diary.days, [date]: { entries: [...day.entries, entry], complete: false } },
+  };
+}
+
+export function savedRoutineName(value: string | null) {
+  const name = value?.trim();
+  return name && name.length <= 100 && !/\p{Cc}/u.test(name) ? name : undefined;
+}
+
+export function workoutLinks(id?: Movement, savedName?: string) {
+  if (id) return { web: `/app/workouts?routine=${id}`, native: `certainfitness://workouts/${id}` };
+  const name = savedRoutineName(savedName ?? null);
+  if (!name) return undefined;
+  const query = `name=${encodeURIComponent(name)}`;
+  return { web: `/app/workouts?${query}`, native: `certainfitness://workouts/saved?${query}` };
+}

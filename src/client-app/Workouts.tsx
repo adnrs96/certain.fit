@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Dumbbell, ListChecks, Repeat2, Trophy } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { isProgrammeWorkoutId, programmeWorkouts } from "./content";
+import { savedRoutineName, workoutLinks } from "./nutrition/model";
 import { PageHeader, SectionHeader } from "./shared";
 
 const trackerFeatures = [
@@ -12,16 +13,18 @@ const trackerFeatures = [
 export default function Workouts() {
   const [params] = useSearchParams();
   const routineId = params.get("routine");
+  const savedName = savedRoutineName(params.get("name"));
+  const predefined = isProgrammeWorkoutId(routineId) ? programmeWorkouts[routineId] : undefined;
 
-  if (isProgrammeWorkoutId(routineId)) {
-    const routine = programmeWorkouts[routineId];
+  if (predefined || savedName) {
+    const links = workoutLinks(isProgrammeWorkoutId(routineId) ? routineId : undefined, savedName);
     return (
       <>
-        <PageHeader label="Workout details · Example" title={routine.title} description={routine.focus} />
+        <PageHeader label="Workout details" title={predefined?.title ?? savedName} description={predefined?.focus ?? "Saved routine in Certain for iOS."} />
         <section className="ca-card ca-panel ca-routine-detail">
-          <SectionHeader title={routine.routine} />
+          <SectionHeader title={predefined?.routine ?? "Open in Certain"} />
           <p>Open the full exercise list and start the workout in the Certain iOS app.</p>
-          <a className="ca-button" href={`certainfitness://workouts/${routineId}`}>
+          <a className="ca-button" href={links?.native}>
             Open workout in Certain <ArrowUpRight aria-hidden="true" size={17} />
           </a>
         </section>
@@ -35,7 +38,7 @@ export default function Workouts() {
   return (
     <>
       <PageHeader label="Certain training" title="Workouts" description="Train and log your sets in Certain's own workout tracker." />
-      {routineId !== null && <p className="ca-section-note" role="status">That workout isn’t in the example programme.</p>}
+      {(routineId !== null || params.has("name")) && <p className="ca-section-note" role="status">That workout isn’t available in the programme.</p>}
       <section className="ca-hero ca-workout-hero">
         <div className="ca-hero-content">
           <span className="ca-tag"><Dumbbell aria-hidden="true" size={15} /> Certain for iOS</span>

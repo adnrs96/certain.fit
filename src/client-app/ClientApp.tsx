@@ -1,13 +1,16 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Activity, ArrowLeft, ClipboardList, Dumbbell, House, Utensils } from "lucide-react";
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { exampleTotals, type HabitId, type NutritionTotals } from "./content";
+import type { HabitId } from "./content";
 import Home from "./Home";
 import Nutrition from "./Nutrition";
 import Programme, { type PhotoView } from "./Programme";
 import Workouts from "./Workouts";
 import { PageHeader } from "./shared";
+import { useDiary } from "./nutrition/use-diary";
+import { isEmbeddedClient, publishNativeTargets } from "./app-host";
 import "./client-app.css";
+import "./nutrition/nutrition.css";
 
 const navigation = [
   { path: "/app", label: "Home", icon: House },
@@ -16,7 +19,7 @@ const navigation = [
   { path: "/app/nutrition", label: "Nutrition", icon: Utensils },
 ];
 
-function ClientLayout() {
+function ClientLayout({ storageError }: { storageError: string | null }) {
   const { pathname, hash } = useLocation();
   const page = navigation.find(({ path }) => path === pathname.replace(/\/$/, ""));
   const main = useRef<HTMLElement>(null);
@@ -38,9 +41,9 @@ function ClientLayout() {
   }, [hash, page, pathname]);
 
   return (
-    <div className="ca-app">
+    <div className={isEmbeddedClient ? "ca-app ca-app-native" : "ca-app"}>
       <a className="skip-link" href="#client-main">Skip to content</a>
-      <header className="ca-brand-bar">
+      {!isEmbeddedClient && <><header className="ca-brand-bar">
         <Link className="ca-brand" to="/app" aria-label="Certain client app home">
           <span className="ca-brand-mark"><Activity aria-hidden="true" size={22} /></span>
           <span>
@@ -59,12 +62,13 @@ function ClientLayout() {
           ))}
         </nav>
         <Link className="ca-exit" to="/"><ArrowLeft aria-hidden="true" size={17} /> Coaching site</Link>
-      </div>
+      </div></>}
       <main className="ca-main" id="client-main" ref={main} tabIndex={-1}>
-        <div className="ca-topline">
-          <span className="ca-preview">UI preview · example data</span>
+        {!isEmbeddedClient && <div className="ca-topline">
+          <span className="ca-preview">On this device</span>
           <Link className="ca-exit ca-mobile-exit" to="/"><ArrowLeft aria-hidden="true" size={15} /> Coaching site</Link>
-        </div>
+        </div>}
+        {storageError && <p className="ca-form-error" role="alert">{storageError}</p>}
         <Outlet />
       </main>
     </div>
@@ -73,8 +77,11 @@ function ClientLayout() {
 
 export default function ClientApp() {
   const [checked, setChecked] = useState<HabitId[]>(["walk"]);
-  const [totals, setTotals] = useState<NutritionTotals>(exampleTotals);
   const [photos, setPhotos] = useState<Partial<Record<PhotoView, File>>>({});
+  const { diary, storageError, change } = useDiary();
+  useEffect(() => {
+    if (!storageError) publishNativeTargets(diary.targets.calories, diary.targets.protein);
+  }, [diary.targets.calories, diary.targets.protein, storageError]);
 
   function toggleHabit(id: HabitId) {
     setChecked((previous) => previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id]);
@@ -86,14 +93,14 @@ export default function ClientApp() {
 
   return (
     <Routes>
-      <Route element={<ClientLayout />}>
-        <Route index element={<Home />} />
+      <Route element={<ClientLayout storageError={storageError} />}>
+        <Route index element={<Home targets={diary.targets} />} />
         <Route path="workouts" element={<Workouts />} />
         <Route
           path="programme"
-          element={<Programme checked={checked} onToggleHabit={toggleHabit} photos={photos} onChangePhoto={changePhoto} />}
+          element={<Programme checked={checked} onToggleHabit={toggleHabit} photos={photos} onChangePhoto={changePhoto} diary={diary} changeDiary={change} />}
         />
-        <Route path="nutrition" element={<Nutrition totals={totals} onSave={setTotals} />} />
+        <Route path="nutrition" element={<Nutrition diary={diary} changeDiary={change} />} />
         <Route path="*" element={
           <>
             <PageHeader label="CERTAIN" title="Page not found" description="This page isn't part of the client app." />

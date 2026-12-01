@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
-import { Camera, Check, ChevronRight, ClipboardList, Dumbbell, ImagePlus, Moon } from "lucide-react";
+import { Camera, Check, ImagePlus } from "lucide-react";
 import { Link } from "react-router-dom";
-import { checkIns, getProgrammeWeek, habits, programme, programmeWorkouts, type HabitId } from "./content";
+import { checkIns, habits, programme, type HabitId } from "./content";
+import ProgrammePlan from "./nutrition/ProgrammePlan";
+import type { Diary } from "./nutrition/model";
+import type { ChangeDiary } from "./nutrition/use-diary";
+import { isEmbeddedClient } from "./app-host";
 import { PageHeader, SectionHeader } from "./shared";
 
 const photoViews = ["Front", "Side"] as const;
@@ -112,55 +116,23 @@ type Props = {
   onToggleHabit: (id: HabitId) => void;
   photos: Partial<Record<PhotoView, File>>;
   onChangePhoto: (view: PhotoView, file?: File) => void;
+  diary: Diary;
+  changeDiary: ChangeDiary;
 };
 
-function WeekOverview() {
-  const days = getProgrammeWeek();
-  return (
-    <section className="ca-card ca-panel">
-      <SectionHeader title="This week" note={<span className="ca-muted">Example schedule</span>} />
-      <ol className="ca-week-days" role="list">
-        {days.map(({ date, workout, isToday }) => {
-          const Icon = workout ? Dumbbell : Moon;
-          const contents = (
-            <>
-              <time
-                dateTime={`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`}
-                aria-current={isToday ? "date" : undefined}
-              >
-                {date.toLocaleDateString("en-GB", { weekday: "short" })}
-                <strong>{date.getDate()}</strong>
-              </time>
-              <Icon aria-hidden="true" size={16} />
-              <span>{workout ? programmeWorkouts[workout].title : "Rest day"}</span>
-              {workout && <ChevronRight className="ca-day-arrow" aria-hidden="true" size={16} />}
-            </>
-          );
-          return (
-            <li key={date.getTime()}>
-              {workout
-                ? <Link className="ca-day ca-day-workout" to={`/app/workouts?routine=${workout}`}>{contents}</Link>
-                : <div className="ca-day">{contents}</div>}
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
-export default function Programme({ checked, onToggleHabit, photos, onChangePhoto }: Props) {
+export default function Programme({ checked, onToggleHabit, photos, onChangePhoto, diary, changeDiary }: Props) {
   const [section, setSection] = useState<"Week" | "Habits" | "Body" | "Lifts">("Week");
+  if (isEmbeddedClient) return <ProgrammePlan diary={diary} changeDiary={changeDiary} />;
   return (
     <>
-      <PageHeader label={programme.name} title="My programme" description="Your training week and progress." />
+      <PageHeader label={programme.name} title="My programme" description="Your training, meals and coach’s plan." />
       <div id="habits" tabIndex={-1}>
         <div className="ca-segments" role="group" aria-label="Programme view">
           {(["Week", "Habits", "Body", "Lifts"] as const).map((view) => (
             <button type="button" key={view} aria-pressed={section === view} onClick={() => setSection(view)}>{view}</button>
           ))}
         </div>
-        {section === "Week" && <WeekOverview />}
+        {section === "Week" && <ProgrammePlan diary={diary} changeDiary={changeDiary} />}
         {section === "Habits" && (
           <section className="ca-card ca-panel">
             <SectionHeader title="Today's habits" note={<span className="ca-tag">{checked.length} / {habits.length} checked</span>} />
@@ -197,18 +169,6 @@ export default function Programme({ checked, onToggleHabit, photos, onChangePhot
           </section>
         )}
       </div>
-      <section className="ca-hero ca-programme-hero ca-section">
-        <div className="ca-hero-content">
-          <span className="ca-tag"><ClipboardList aria-hidden="true" size={15} /> Example coach directive</span>
-          <h2>{programme.focus}</h2>
-          <p>{programme.directive}</p>
-        </div>
-        <div className="ca-week">
-          <p>Programme progress</p>
-          <strong>Week {programme.week} <small>of {programme.weeks}</small></strong>
-          <progress aria-label="Programme week" value={programme.week} max={programme.weeks} />
-        </div>
-      </section>
     </>
   );
 }

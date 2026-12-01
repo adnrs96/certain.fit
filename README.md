@@ -70,15 +70,15 @@ status is successful before checking the public website.
 
 Run `npm run dev`, then open **Certain App** from the coaching site's header or
 footer. The public `/certain-app` page introduces the features; **Explore app
-preview** opens `/app`, which has its own navigation and example data. The
-coaching offer remains at `/programme`.
+preview** opens `/app`, which has its own navigation. Nutrition and the weekly
+planner save entries locally. The coaching offer remains at `/programme`.
 
 | URL | Preview |
 |---|---|
 | `/app` | Welcome, compact daily targets, and a programme shortcut |
 | `/app/workouts` | Opens Certain's native Workouts tab; an optional `?routine=push`, `pull`, or `legs` shows a selected routine |
-| `/app/programme` | Weekly plan, coach directive, habits, measurements, and front/side photo previews |
-| `/app/nutrition` | Example daily calorie, protein, and step targets and editable example totals |
+| `/app/programme` | Editable weekly exercise, meals and coach directives; habits, physique and lift views |
+| `/app/nutrition` | Daily food log, Indian food lookup, reusable recipes, barcode scan, macro/micronutrients and food-log trends |
 
 ### Certain native workout tracker
 
@@ -93,16 +93,26 @@ The native app has Home, Workouts, Programme, and Nutrition tabs. Workouts uses
 the existing `WorkoutStore`, active logger, routines, history, and exercise
 library. Open a built-in exercise's **About** page from the library or by
 tapping its name during a workout to see its written guide and form video.
-Programme uses the same store for habits and body measurements.
-Coach directives and nutrition targets are examples; photo previews aren't saved.
+The native app keeps its existing workout, habits and measurement stores.
+Nutrition and **My programme → Week** show the hosted Certain diary and planner
+inside the app. They share the app's local web storage, which is separate from
+Safari or Chrome. An internet connection is needed to load these views. The
+native example workout schedule remains available if the planner cannot load.
+Photo previews aren't saved.
 
-Open **My programme → Week** to see a Monday-to-Sunday schedule using the
-existing Push, Pull and Legs routines on Monday, Wednesday and Friday. A
-training day opens the matching saved routine inside **Workouts**. Check the
-exercise list, then tap **Start workout**; choosing a day alone does not start
-a session. Rest days are not links. If a workout is already active, the same
-routine offers **Resume workout**; a different routine waits until the current
-one has ended. The week is a repeating example, not a coach-assigned calendar.
+Open **My programme → Week** and choose a date. **Exercise**, **Nutrition** and
+**Coach directive** are collapsible. Tap **Edit day plan** to choose a saved
+workout, add other movement, assign a saved recipe to a meal with its serving
+count, and write instructions. Unedited days show the repeating example Push,
+Pull and Legs routines on Monday, Wednesday and Friday.
+For another routine, select **Another saved workout** and enter its library
+name; that routine must already exist in the client's Certain workout library.
+Selecting a workout opens its details; only **Start workout** starts a
+session. If a workout is already active, the same routine offers **Resume
+workout**; a different routine waits until the current one has ended.
+Press **Log meal** on a planned meal to add its assigned servings to that
+date's diary and open Nutrition. The same item then shows **View in diary**
+instead of adding it twice.
 
 On iOS, **Open Certain Workouts** on `/app/workouts` sends
 `certainfitness://workouts` to the installed Certain app and opens the Workouts
@@ -114,9 +124,50 @@ With the app installed on a booted simulator, the equivalent library check is
 `xcrun simctl openurl booted certainfitness://workouts`. No third-party Strong
 app, template, or API is used, and the website doesn't store workout logs.
 
-The website's coach directive, measurements, and targets are example data in
-`src/client-app/content.ts`. Habit checks, nutrition edits, and selected photos
-stay in memory while navigating the web preview and reset on refresh.
+### Nutrition diary and coach handoff
+
+1. In **Nutrition**, choose a date and tap **+** on a meal. Search by an
+   Indian food name or alias, check the suggested portion, then log the amount
+   eaten in grams or millilitres. Use **Manual** for foods or packages not found.
+2. **Recipes → New recipe** saves ingredients and yield. Paste a YouTube video
+   URL for a thumbnail link; the video is a reference, not a source of
+   nutritional values. Choose the number of servings when logging.
+3. **Scan** uses the camera on supported HTTPS devices, an uploaded barcode
+   photo or a typed EAN/UPC. Only the barcode goes to Open Food Facts for lookup;
+   the camera frame or photo is decoded on the device. Match the result to the
+   package and use the label manually if the product or its values are missing.
+4. Finish the full day's log and select **Mark day complete**. The trend looks
+   back seven days and needs at least four complete days with values for each
+   nutrient. Missing values are not zero. An average under 75% of the FDA
+   Daily Value shows an in-app alert with an NIH fact-sheet link. This is a
+   food-intake signal, not a diagnosis or a personalised nutrient requirement.
+5. To give a client their plan, select the week in **Programme**, fill in the
+   days, then **Export week**. Share that JSON file with the client, who can
+   choose **Import week** and confirm. Only the selected week is replaced;
+   the file includes its meals and notes but not what the coach logged or ate.
+
+Logs, saved recipes, plan and calorie/protein targets are stored in the site's
+local storage for each browser or app installation. They don't sync between
+accounts or devices. The web preview's habit checks, progress photos and example
+measurement chart are separate. The static Home step target is not a pedometer.
+
+The starter catalogue in `public/foods/indian-foods.json` uses generic,
+public-domain [USDA FoodData Central](https://fdc.nal.usda.gov/) records
+(FNDDS 2021–2023 dishes and SR Legacy staples). Values are per 100 g;
+home recipes and portions vary. To refresh it, download the **October 2024
+FNDDS JSON ZIP** and the **April 2018 SR Legacy CSV ZIP** from the
+[USDA downloads page](https://fdc.nal.usda.gov/download-datasets/) and run
+`python3 scripts/build-indian-foods.py FNDDS.zip SR_LEGACY.zip public/foods/indian-foods.json`.
+Barcode labels come from [Open Food Facts](https://world.openfoodfacts.org/)
+under the ODbL and remain distinct from the bundled catalogue. No package
+images or inferred micronutrient values are imported. See the [FDA Daily
+Values](https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels)
+for the reference amounts used by the trend model.
+
+Run `npm run test:nutrition` after data or calculation changes. To check the
+native shell against local Vite, set `CERTAIN_APP_ORIGIN=http://127.0.0.1:4217`
+on the Debug iOS Simulator scheme. The release build uses the production site.
+The website's Vercel deployment does not distribute a new iOS binary.
 
 ### Client app design references
 
@@ -133,8 +184,8 @@ the current tab, the primary action, and sets still to be logged.
 | [ScreensDesign public showcase](https://screensdesign.com/showcase/kinobody-fitness) | High-contrast black and orange, charcoal cards, and one obvious primary action per view |
 
 Certain keeps its own copy, icons, and coaching model. No reference images,
-training templates, sign-up flow, or paywall are bundled. On iOS, **Programme**
-groups the coach focus with **Week**, **Habits**, **Body**, and **Lifts**. **Workouts**
+training templates, sign-up flow, or paywall are bundled. **Programme**
+groups the daily plan under **Week**, beside **Habits**, **Body**, and **Lifts**. **Workouts**
 offers searchable **Routines** and **Quick start**. Start a routine, tap a set,
 then enter reps and weight. **Log all remaining working sets** applies only to
 unlogged normal sets on that lift, not warm-ups or sets already logged. The

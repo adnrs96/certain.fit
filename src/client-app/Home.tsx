@@ -1,8 +1,9 @@
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatNumber, nutritionMetrics, programme } from "./content";
+import type { Diary } from "./nutrition/model";
 
-export default function Home() {
+export default function Home({ targets }: { targets: Diary["targets"] }) {
   return (
     <div className="ca-home">
       <header className="ca-home-header">
@@ -16,12 +17,13 @@ export default function Home() {
           </Link>
         </h2>
         <dl className="ca-target-grid">
-          {nutritionMetrics.map(({ id, name, unit, target }) => (
-            <div key={id} className="ca-target-tile">
+          {nutritionMetrics.map(({ id, name, unit, target }) => {
+            const goal = id === "steps" ? target : targets[id];
+            return <div key={id} className="ca-target-tile">
               <dt>{name}</dt>
-              <dd aria-label={`${formatNumber(target)} ${unit}`}>{formatNumber(target)}</dd>
-            </div>
-          ))}
+              <dd aria-label={`${formatNumber(goal)} ${unit}`}>{formatNumber(goal)}</dd>
+            </div>;
+          })}
         </dl>
       </section>
 

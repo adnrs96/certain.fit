@@ -9,8 +9,8 @@ const screens = [
   {
     to: "/app/nutrition",
     title: "Nutrition",
-    detail: "Check calories, protein and steps against your goals.",
-    planned: "Get a heads-up when your food logs suggest you may not be getting enough of certain vitamins or minerals.",
+    detail: "Log Indian foods, save recipes and scan packaged foods.",
+    note: "See when your food log suggests a vitamin or mineral may be trending low.",
     icon: Utensils,
   },
 ];
@@ -73,13 +73,13 @@ export default function CertainApp() {
         <div className="container">
           <h2 id="app-features-title">Inside the app</h2>
           <div className="showcase-cards showcase-feature-grid">
-            {screens.map(({ to, title, detail, planned, icon: Icon }) => (
+            {screens.map(({ to, title, detail, note, icon: Icon }) => (
               <Link className="showcase-card" to={to} key={to}>
                 <Icon className="showcase-card-icon" aria-hidden="true" size={23} />
                 <ArrowDownRight className="showcase-card-arrow" aria-hidden="true" size={18} />
                 <h3>{title}</h3>
                 <p>{detail}</p>
-                {planned && <p><strong>Planned:</strong> {planned}</p>}
+                {note && <p>{note}</p>}
               </Link>
             ))}
           </div>
