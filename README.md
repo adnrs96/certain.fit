@@ -85,14 +85,20 @@ planner save entries locally. The coaching offer remains at `/programme`.
 The existing SwiftUI project is a sibling of this website in the combined workspace:
 `../StrongClone/StrongClone.xcodeproj`. Open it in Xcode and run the **StrongClone**
 scheme on an iPhone or iOS simulator. The installed app is named **Certain**.
-If you change `../StrongClone/project.yml`, run `xcodegen generate` from
-`../StrongClone` to regenerate the Xcode project before building. Keep the
-bundle ID used by the installed app so it keeps the same workout data container.
+After editing `../StrongClone/project.yml` or adding or removing Swift files,
+run `xcodegen generate --spec project.yml` from `../StrongClone` before building
+so the generated Xcode project includes the current files. Keep the bundle ID
+used by the installed app so it keeps the same workout data container.
 
 The native app has Home, Workouts, Programme, and Nutrition tabs. Workouts uses
 the existing `WorkoutStore`, active logger, routines, history, and exercise
 library. Open a built-in exercise's **About** page from the library or by
-tapping its name during a workout to see its written guide and form video.
+tapping its name during a workout to see its written cues and form video or guide.
+Open the gear on **Home**, then **Settings → Appearance**, to choose Ember,
+Glacier, Orchid, or Grove. The choice is applied immediately and saved on this
+installation. The native app uses the same palette for the hosted Nutrition and
+Programme views without reloading open forms. The browser preview and public
+site keep their default look.
 The native app keeps its existing workout, habits and measurement stores.
 Nutrition and **My programme → Week** show the hosted Certain diary and planner
 inside the app. They share the app's local web storage, which is separate from
@@ -167,18 +173,21 @@ for the reference amounts used by the trend model.
 Run `npm run test:nutrition` after data or calculation changes. To check the
 native shell against local Vite, set `CERTAIN_APP_ORIGIN=http://127.0.0.1:4217`
 on the Debug iOS Simulator scheme. The release build uses the production site.
+The embedded views get their palette from the `--certain-ios-*` CSS properties
+that `ClientFoodWebView.swift` sets on the document. Keep the fallback colors
+in the web stylesheets for clients opening the preview directly.
 The website's Vercel deployment does not distribute a new iOS binary.
 
 ### Client app design references
 
-The client app, its web preview, and the public Home and Certain App landing
-pages use black, charcoal, and orange (`#FF6A12`). The in-depth coaching pages
+The default client theme, its web preview, and the public Home and Certain App
+landing pages use black, charcoal, and orange (`#FF6A12`). The in-depth coaching pages
 retain their own styling. Use dark text on filled orange buttons and reserve orange fills for
-the current tab, the primary action, and sets still to be logged.
+the current tab and the primary action.
 
 | Public reference | Pattern used in Certain |
 |---|---|
-| [Kinobody app website, Inside the app](https://app.kinobody.com/) | In-session timer; exercise cards with tap-to-log set chips, prior set numbers, swap and history shortcuts, and a bottom finish action |
+| [Kinobody app website, Inside the app](https://app.kinobody.com/) | In-session timer, previous set numbers, and a bottom finish action |
 | [Google Play listing and screenshot gallery](https://play.google.com/store/apps/details?id=com.ios.kinobody&hl=en) | Floating four-tab navigation, daily target tiles at the top of Home, a searchable workout library, and separate body and lifting views |
 | [Apple App Store listing](https://apps.apple.com/id/app/kinobody-fitness/id6503604444) | Short path from a routine to logging and progress instead of a separate tracker |
 | [ScreensDesign public showcase](https://screensdesign.com/showcase/kinobody-fitness) | High-contrast black and orange, charcoal cards, and one obvious primary action per view |
@@ -186,12 +195,16 @@ the current tab, the primary action, and sets still to be logged.
 Certain keeps its own copy, icons, and coaching model. No reference images,
 training templates, sign-up flow, or paywall are bundled. **Programme**
 groups the daily plan under **Week**, beside **Habits**, **Body**, and **Lifts**. **Workouts**
-offers searchable **Routines** and **Quick start**. Start a routine, tap a set,
-then enter reps and weight. **Log all remaining working sets** applies only to
-unlogged normal sets on that lift, not warm-ups or sets already logged. The
-exercise menu still exposes the original set table and gym keyboard; timed
-and cardio exercises use that table directly. The web preview hands off
-workout logging to the native app rather than maintaining a second log.
+offers searchable **Routines** and **Quick start**. Each exercise has one row
+per set. Tap weight, reps, time, or distance to edit the value, then tap the
+checkmark to log that set. Tap a Previous value to copy it, or use the plus
+beside the exercise name to add a set. The central clock shows workout time
+and switches to the countdown during rest; tap the countdown to adjust or
+skip it. **Exercises**,
+**Add Exercise**, and **Replace Exercise** all open the illustrated body-part
+grid. History, notes, and calculators stay in the workout or exercise menus.
+The web preview hands off logging to the native app rather than maintaining a
+second log.
 
 ### Website pages
 

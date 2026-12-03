@@ -1,13 +1,13 @@
 .ca-app {
-  --ca-bg: #0a0a0a;
+  --ca-bg: var(--certain-ios-canvas, #0a0a0a);
   --ca-rail: #141414;
-  --ca-card: #1b1b1b;
-  --ca-line: #3a3a3a;
-  --ca-text: #f7f7f7;
-  --ca-muted: #b6b6b6;
-  --ca-accent: #ff6a12;
-  --ca-on-accent: #0a0a0a;
-  --ca-raised: #292929;
+  --ca-card: var(--certain-ios-surface, #1b1b1b);
+  --ca-line: var(--certain-ios-line, #3a3a3a);
+  --ca-text: var(--certain-ios-ink, #f7f7f7);
+  --ca-muted: var(--certain-ios-muted, #b6b6b6);
+  --ca-accent: var(--certain-ios-accent, #ff6a12);
+  --ca-on-accent: var(--certain-ios-on-accent, #0a0a0a);
+  --ca-raised: var(--certain-ios-raised, #292929);
   --ca-rail-width: 218px;
   display: grid;
   grid-template: "brand main" 80px "sidebar main" 1fr / var(--ca-rail-width) minmax(0, 1fr);
@@ -123,7 +123,7 @@
   background: var(--ca-accent);
 }
 .ca-tag { background: var(--ca-raised); color: var(--ca-accent); }
-.ca-hero .ca-tag { border-color: #61422d; background: #2c2018; }
+.ca-hero .ca-tag { border-color: var(--certain-ios-line, #61422d); background: var(--certain-ios-glow, #2c2018); }
 
 .ca-page-header { margin-bottom: 23px; }
 .ca-kicker {
@@ -155,7 +155,7 @@
   padding: clamp(21px, 4vw, 40px);
   border: 1px solid var(--ca-line);
   border-radius: 17px;
-  background: linear-gradient(115deg, #2e1d13, #1b1b1b 65%, #221b17);
+  background: linear-gradient(115deg, var(--certain-ios-glow, #2e1d13), var(--ca-card) 65%, var(--certain-ios-surface, #221b17));
 }
 .ca-hero-content { position: relative; z-index: 1; }
 .ca-hero h2 {
@@ -183,9 +183,9 @@
   font-size: 0.84rem;
   font-weight: 800;
 }
-.ca-button:hover { background: #ff8c43; }
+.ca-button:hover { background: var(--certain-ios-bright, #ff8c43); }
 .ca-button-secondary { flex: none; border-color: #626262; background: var(--ca-raised); color: var(--ca-text); }
-.ca-button-secondary:hover { background: #363636; }
+.ca-button-secondary:hover { background: var(--certain-ios-glow, #363636); }
 .ca-text-link {
   display: inline-flex;
   align-items: center;
@@ -295,7 +295,7 @@
 .ca-trend { margin-top: 7px; }
 .ca-trend svg { display: block; width: 100%; }
 .ca-trend-grid { fill: none; stroke: var(--ca-line); }
-.ca-trend-fill { fill: #ff6a121a; }
+.ca-trend-fill { fill: var(--ca-accent); fill-opacity: 0.1; }
 .ca-trend-line { fill: none; stroke: var(--ca-accent); stroke-width: 2.5; stroke-linejoin: round; }
 .ca-trend-dot { fill: var(--ca-accent); }
 .ca-trend figcaption { display: flex; justify-content: space-between; color: var(--ca-muted); font-size: 0.72rem; }
