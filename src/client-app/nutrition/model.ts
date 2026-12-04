@@ -102,6 +102,7 @@ export const diarySchema = z.object({
   days: z.record(dateKey, daySchema),
   recipes: z.array(recipeSchema).max(120),
   plan: z.record(dateKey, planDaySchema),
+  coachWeekStart: dateKey.optional(),
   targets: z.object({ calories: z.number().int().min(1).max(10000), protein: z.number().int().min(1).max(1000) }),
 });
 export type Diary = z.infer<typeof diarySchema>;
@@ -196,6 +197,10 @@ export function youtubeVideoId(input: string) {
 
 export function planForDay(diary: Diary, date: string, fallback: Movement | null): PlanDay {
   return diary.plan[date] ?? { movement: fallback, meals: [], directive: "" };
+}
+
+export function withImportedProgramme(diary: Diary, week: z.infer<typeof programmeWeekSchema>): Diary {
+  return { ...diary, plan: { ...diary.plan, ...week.days }, coachWeekStart: week.monday };
 }
 
 export function withEntry(diary: Diary, date: string, entry: DiaryEntry): Diary {

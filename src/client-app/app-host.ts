@@ -12,6 +12,10 @@ export function publishNativeTargets(calories: number, protein: number) {
   if (isEmbeddedClient) bridge?.postMessage({ action: "targets", calories, protein });
 }
 
+export function publishNativeCoachWeek(monday: string | null) {
+  if (isEmbeddedClient) bridge?.postMessage({ action: "coachWeek", monday });
+}
+
 export function shareNativePlan(name: string, text: string) {
   if (!isEmbeddedClient || !bridge) return false;
   bridge.postMessage({ action: "share", name, text });

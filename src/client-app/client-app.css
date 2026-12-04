@@ -223,6 +223,15 @@
 .ca-programme-shortcut span { margin-inline-start: auto; color: var(--ca-muted); font-size: 0.75rem; font-weight: 500; }
 .ca-programme-shortcut svg { margin-inline-start: 0; }
 .ca-programme-shortcut:hover { border-color: var(--ca-line); }
+.ca-programme-paths { display: grid; gap: 10px; max-width: 34rem; }
+.ca-programme-choice { display: flex; align-items: center; gap: 12px; }
+.ca-programme-choice > :nth-child(2) { flex: 1; min-width: 0; }
+.ca-programme-choice strong, .ca-programme-choice small { display: block; }
+.ca-programme-choice small { margin-top: 3px; color: var(--ca-muted); font-size: 0.83rem; }
+.ca-programme-choice > svg { flex: none; color: var(--ca-accent); }
+.ca-programme-coaching { background: linear-gradient(115deg, #2e1d13, var(--ca-card)); }
+.ca-programme-coaching .ca-icon { background: var(--ca-accent); color: var(--ca-on-accent); }
+.ca-training-entry { margin-bottom: 14px; }
 .ca-target-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); gap: 8px; margin-top: 8px; }
 .ca-target-tile { display: flex; flex-direction: column-reverse; gap: 4px; padding: 10px; border-radius: 11px; background: var(--ca-bg); }
 .ca-target-tile dt { color: var(--ca-muted); font-size: 0.72rem; }

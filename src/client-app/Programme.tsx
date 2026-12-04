@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Camera, Check, ImagePlus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowLeft, ArrowRight, CalendarDays, Camera, Check, ImagePlus, Sparkles } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
 import { checkIns, habits, programme, type HabitId } from "./content";
 import ProgrammePlan from "./nutrition/ProgrammePlan";
 import type { Diary } from "./nutrition/model";
@@ -122,17 +122,46 @@ type Props = {
 
 export default function Programme({ checked, onToggleHabit, photos, onChangePhoto, diary, changeDiary }: Props) {
   const [section, setSection] = useState<"Week" | "Habits" | "Body" | "Lifts">("Week");
-  if (isEmbeddedClient) return <ProgrammePlan diary={diary} changeDiary={changeDiary} />;
+  const [params] = useSearchParams();
+  const showExamples = params.get("coach") !== "1" && !diary.coachWeekStart;
+  if (isEmbeddedClient) return <ProgrammePlan diary={diary} changeDiary={changeDiary} showExamples={showExamples} />;
+  if (params.get("view") !== "plan") {
+    return (
+      <>
+        <PageHeader label="Certain" title="Programme" description="Choose how you want to train." />
+        <div className="ca-programme-paths">
+          <Link className="ca-card ca-panel ca-programme-choice ca-programme-coaching" to="/start-journey">
+            <span className="ca-icon"><Sparkles size={20} aria-hidden="true" /></span>
+            <span><strong>Get Certain</strong><small>Coaching for your training and nutrition.</small></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+          <Link className="ca-card ca-panel ca-programme-choice" to="/app/programme?view=plan">
+            <span className="ca-icon"><CalendarDays size={20} aria-hidden="true" /></span>
+            <span><strong>View my programme</strong><small>{diary.coachWeekStart ? "Certain Coaching · Imported week" : "See your week or create your own training."}</small></span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader label={programme.name} title="My programme" description="Your training, meals and coach’s plan." />
+      <Link className="ca-text-link ca-training-entry" to="/app/programme">
+        <ArrowLeft size={16} aria-hidden="true" /> Programme
+      </Link>
+      <PageHeader label={diary.coachWeekStart ? "Certain Coaching" : programme.name} title="My programme"
+        description={diary.coachWeekStart ? "Your imported coach plan." : "Your training, meals and coach’s plan."} />
+      <a className="ca-text-link ca-training-entry" href="certainfitness://workouts/programmes">
+        Create your own training in Certain for iOS <ArrowRight size={16} aria-hidden="true" />
+      </a>
       <div id="habits" tabIndex={-1}>
         <div className="ca-segments" role="group" aria-label="Programme view">
           {(["Week", "Habits", "Body", "Lifts"] as const).map((view) => (
             <button type="button" key={view} aria-pressed={section === view} onClick={() => setSection(view)}>{view}</button>
           ))}
         </div>
-        {section === "Week" && <ProgrammePlan diary={diary} changeDiary={changeDiary} />}
+        {section === "Week" && <ProgrammePlan diary={diary} changeDiary={changeDiary} showExamples={showExamples} />}
         {section === "Habits" && (
           <section className="ca-card ca-panel">
             <SectionHeader title="Today's habits" note={<span className="ca-tag">{checked.length} / {habits.length} checked</span>} />

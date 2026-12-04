@@ -20,7 +20,7 @@ function load(name) {
 }
 
 const { foodSchema, scaled, sumNutrients, nutrientReading, recipeNutrients, daysFrom, isDayKey,
-  youtubeVideoId, programmeWeekSchema, withEntry, emptyDiary, workoutLinks } = load("model");
+  youtubeVideoId, programmeWeekSchema, withEntry, withImportedProgramme, diarySchema, emptyDiary, workoutLinks } = load("model");
 const { nutrientTrends } = load("trends");
 const { findFoods, validBarcode, canonicalBarcode, productFood } = load("catalog");
 const catalog = JSON.parse(readFileSync(join(root, "public/foods/indian-foods.json"), "utf8")).map((item) => foodSchema.parse(item));
@@ -108,6 +108,23 @@ test("programme exchange accepts one calendar week and adding food reopens a com
   assert.equal(next.days[monday].complete, false);
   assert.equal(next.days[monday].entries.length, 1);
   assert.equal(existing.days[monday].complete, true);
+});
+
+test("importing a coach week records the date without changing diary entries or older plans", () => {
+  const monday = "2026-11-30";
+  const olderDay = "2026-11-23";
+  const week = programmeWeekSchema.parse({
+    version: 1, monday, days: Object.fromEntries(Array.from({ length: 7 }, (_, index) =>
+      [daysFrom(monday, index), { movement: null, meals: [], directive: "Coach's plan" }])),
+  });
+  const existing = { ...emptyDiary, plan: { [olderDay]: { movement: null, meals: [], directive: "Older plan" } } };
+  const imported = diarySchema.parse(withImportedProgramme(existing, week));
+  assert.equal(imported.coachWeekStart, monday);
+  assert.deepEqual(imported.days, existing.days);
+  assert.equal(imported.plan[olderDay].directive, "Older plan");
+  assert.equal(imported.plan[monday].directive, "Coach's plan");
+  assert.equal(existing.coachWeekStart, undefined);
+  assert.ok(diarySchema.safeParse(existing).success);
 });
 
 test("custom workout links safely round-trip the saved routine title", () => {

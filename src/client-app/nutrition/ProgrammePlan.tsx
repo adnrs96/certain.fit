@@ -1,17 +1,17 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft, ChevronRight, ClipboardList, Dumbbell, Plus, Utensils } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { programme, programmeWorkouts } from "../content";
-import { isEmbeddedClient, openNativeDiary, shareNativePlan } from "../app-host";
+import { isEmbeddedClient, openNativeDiary, publishNativeCoachWeek, shareNativePlan } from "../app-host";
 import { MealSelect } from "./FoodPicker";
 import {
-  dayKey, daysFrom, formatDay, makeRecipeEntry, number, planForDay, programmeWeekSchema, recipeNutrients, savedRoutineName, withEntry, workoutLinks,
+  dayKey, daysFrom, formatDay, makeRecipeEntry, number, planForDay, programmeWeekSchema, recipeNutrients, savedRoutineName, withEntry, withImportedProgramme, workoutLinks,
   type Diary, type MealSlot, type Movement, type PlanDay,
 } from "./model";
 import type { ChangeDiary } from "./use-diary";
 
-type Props = { diary: Diary; changeDiary: ChangeDiary };
+type Props = { diary: Diary; changeDiary: ChangeDiary; showExamples?: boolean };
 const maxPlanFileBytes = 10 * 1024 * 1024;
 
 function mondayOf(day: string) {
@@ -31,8 +31,8 @@ function exampleMovement(day: string): Movement | null {
   }
 }
 
-function SessionEditor({ diary, changeDiary, date, close }: Props & { date: string; close: () => void }) {
-  const saved = planForDay(diary, date, exampleMovement(date));
+function SessionEditor({ diary, changeDiary, date, close, showExamples = true }: Props & { date: string; close: () => void }) {
+  const saved = planForDay(diary, date, showExamples ? exampleMovement(date) : null);
   const [form, setForm] = useState<PlanDay>(saved);
   const [custom, setCustom] = useState(Boolean(saved.routineName));
   const [recipe, setRecipe] = useState("");
@@ -129,17 +129,24 @@ function PlanDisclosure({ title, icon: Icon, children, open }: {
   </details>;
 }
 
-export default function ProgrammePlan({ diary, changeDiary }: Props) {
-  const [monday, setMonday] = useState(() => mondayOf(dayKey()));
-  const [date, setDate] = useState(dayKey);
+export default function ProgrammePlan({ diary, changeDiary, showExamples = true }: Props) {
+  const [monday, setMonday] = useState(() => diary.coachWeekStart ?? mondayOf(dayKey()));
+  const [date, setDate] = useState(() => {
+    const today = dayKey();
+    return diary.coachWeekStart && diary.coachWeekStart !== mondayOf(today) ? diary.coachWeekStart : today;
+  });
   const [editing, setEditing] = useState(false);
   const [incoming, setIncoming] = useState<ReturnType<typeof programmeWeekSchema.parse>>();
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const navigate = useNavigate();
   const dates = weekDates(monday);
-  const current = planForDay(diary, date, exampleMovement(date));
+  const current = planForDay(diary, date, showExamples ? exampleMovement(date) : null);
   const logged = new Set(diary.days[date]?.entries.map((entry) => entry.plannedMeal));
+
+  useEffect(() => {
+    publishNativeCoachWeek(diary.coachWeekStart ?? null);
+  }, [diary.coachWeekStart]);
 
   function showDiary(name?: string) {
     if (openNativeDiary(date)) return;
@@ -154,7 +161,7 @@ export default function ProgrammePlan({ diary, changeDiary }: Props) {
   }
 
   function saveFile() {
-    const days = Object.fromEntries(dates.map((day) => [day, planForDay(diary, day, exampleMovement(day))]));
+    const days = Object.fromEntries(dates.map((day) => [day, planForDay(diary, day, showExamples ? exampleMovement(day) : null)]));
     const data = programmeWeekSchema.safeParse({ version: 1, monday, days });
     if (!data.success) { setError("Can't export this week because the plan is invalid."); return; }
     const filename = `certain-programme-${monday}.json`;
@@ -187,7 +194,7 @@ export default function ProgrammePlan({ diary, changeDiary }: Props) {
 
   function importWeek() {
     if (!incoming) return;
-    const result = changeDiary((value) => ({ ...value, plan: { ...value.plan, ...incoming.days } }));
+    const result = changeDiary((value) => withImportedProgramme(value, incoming));
     if (result) setError(result);
     else {
       setMonday(incoming.monday);
@@ -220,7 +227,7 @@ export default function ProgrammePlan({ diary, changeDiary }: Props) {
         </div>
         <div className="nt-week-picker" role="group" aria-label="Select programme day">
           {dates.map((day) => {
-            const plan = planForDay(diary, day, exampleMovement(day));
+            const plan = planForDay(diary, day, showExamples ? exampleMovement(day) : null);
             const hasPlan = plan.movement || plan.routineName || plan.meals.length || plan.directive || plan.movementNote;
             return <button type="button" key={day} aria-label={formatDay(day, { weekday: "long", day: "numeric", month: "long" })}
               aria-pressed={day === date} aria-current={day === dayKey() ? "date" : undefined} onClick={() => { setDate(day); setError(""); setStatus(""); }}>
@@ -250,7 +257,7 @@ export default function ProgrammePlan({ diary, changeDiary }: Props) {
         )) : <p className="nt-muted">No meals planned for this day.</p>}
       </PlanDisclosure>
       <PlanDisclosure title="Coach directive" icon={ClipboardList}>
-        {current.directive ? <p className="nt-plan-note">{current.directive}</p> : diary.plan[date]
+        {current.directive ? <p className="nt-plan-note">{current.directive}</p> : diary.plan[date] || !showExamples
           ? <p className="nt-muted">No directive for this day.</p>
           : <p className="nt-muted">{programme.directive} <strong>Example.</strong></p>}
       </PlanDisclosure>
@@ -269,7 +276,8 @@ export default function ProgrammePlan({ diary, changeDiary }: Props) {
         <div className="nt-actions"><button type="button" className="ca-button" onClick={importWeek}>Import programme</button>
           <button type="button" className="nt-text-button" onClick={() => setIncoming(undefined)}>Cancel</button></div>
       </div>}
-      {editing && <SessionEditor key={date} diary={diary} changeDiary={changeDiary} date={date} close={() => setEditing(false)} />}
+      {editing && <SessionEditor key={date} diary={diary} changeDiary={changeDiary} date={date}
+        showExamples={showExamples} close={() => setEditing(false)} />}
     </div>
   );
 }

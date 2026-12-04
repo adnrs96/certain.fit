@@ -66,6 +66,13 @@ The GitHub repository's `main` branch is connected to Vercel. Pushing a commit
 to `main` triggers a production deployment. Confirm that the Vercel commit
 status is successful before checking the public website.
 
+### Product design
+
+**Certain's default is minimal and visually polished.** Lead with the next
+decision, keep the main action easy to find, and move setup questions and
+secondary details to their own screens instead of crowding the landing page.
+Keep tap targets and the bottom navigation stable as content changes.
+
 ### Client app preview
 
 Run `npm run dev`, then open **Certain App** from the coaching site's header or
@@ -77,7 +84,7 @@ planner save entries locally. The coaching offer remains at `/programme`.
 |---|---|
 | `/app` | Welcome, compact daily targets, and a programme shortcut |
 | `/app/workouts` | Opens Certain's native Workouts tab; an optional `?routine=push`, `pull`, or `legs` shows a selected routine |
-| `/app/programme` | Editable weekly exercise, meals and coach directives; habits, physique and lift views |
+| `/app/programme` | Get Certain coaching or open My programme; `?view=plan` opens the weekly planner, habits, body and lifts |
 | `/app/nutrition` | Daily food log, Indian food lookup, reusable recipes, barcode scan, macro/micronutrients and food-log trends |
 
 ### Certain native workout tracker
@@ -100,17 +107,18 @@ installation. The native app uses the same palette for the hosted Nutrition and
 Programme views without reloading open forms. The browser preview and public
 site keep their default look.
 The native app keeps its existing workout, habits and measurement stores.
-Nutrition and **My programme → Week** show the hosted Certain diary and planner
+Nutrition and the **Coach's week** view show the hosted Certain diary and planner
 inside the app. They share the app's local web storage, which is separate from
-Safari or Chrome. An internet connection is needed to load these views. The
-native example workout schedule remains available if the planner cannot load.
-Photo previews aren't saved.
+Safari or Chrome. An internet connection is needed to load these views.
+The self-guided training schedule works offline. Photo previews aren't saved.
 
-Open **My programme → Week** and choose a date. **Exercise**, **Nutrition** and
-**Coach directive** are collapsible. Tap **Edit day plan** to choose a saved
+Open **Programme → View my programme → Week** and choose a date. If a
+self-guided schedule is active, tap **Coach's week** to see the hosted plan.
+**Exercise**, **Nutrition** and **Coach directive** are collapsible. Tap **Edit day plan** to choose a saved
 workout, add other movement, assign a saved recipe to a meal with its serving
-count, and write instructions. Unedited days show the repeating example Push,
-Pull and Legs routines on Monday, Wednesday and Friday.
+count, and write instructions. In the example planner, unedited days show
+Push, Pull and Legs on Monday, Wednesday and Friday. With self-guided training
+active, **Coach's week** only shows workouts explicitly planned for that date.
 For another routine, select **Another saved workout** and enter its library
 name; that routine must already exist in the client's Certain workout library.
 Selecting a workout opens its details; only **Start workout** starts a
@@ -131,30 +139,36 @@ With the app installed on a booted simulator, the equivalent library check is
 `xcrun simctl openurl booted certainfitness://workouts`. No third-party Strong
 app, template, or API is used, and the website doesn't store workout logs.
 
-#### Self-guided training programmes
+#### Coached and self-guided programmes
 
-1. In the native app, open **Workouts → Programmes** or **Programme → Training**.
-   Choose **Strength Foundations**, **Athletic Build**, or **Lean Strength**,
-   or choose **Design your own** and pick Full Body, Upper / Lower, Push / Pull /
-   Legs, Bro Split, or From Scratch.
-2. Enter age, lifting experience, available days, and your exercise readiness.
-   If a clinician has given you movement limits, choose the movements to
-   exclude. If you need advice first, Certain does not suggest a workout.
-   The intake is used on-device; the saved programme contains scheduled
-   workouts, not the age or health answers. The [CDC's activity guidance for
-   older adults](https://www.cdc.gov/physical-activity-basics/guidelines/older-adults.html)
-   and [guidance for people with chronic conditions and disabilities](https://www.cdc.gov/physical-activity-basics/guidelines/chronic-health-conditions-and-disabilities.html)
-   are general references, not individual exercise clearance.
-3. Preview the week, tap an available weekday to change its muscle groups or
-   make it a rest day, then select **Save programme**. It repeats by weekday.
-   **Edit weekly schedule** updates the saved plan without changing the coach's
-   **Week** plan or logged workouts.
-4. Tap a date in **Training** to see its highlighted muscles. **View workout**
-   opens the sets and reps; **Start workout** explicitly starts the logger.
-   The first session for a programme day has no suggested load. Later sessions
-   can show and prefill values logged for the same planned workout. Tap an
-   exercise to reach **About → Watch form demo**; these are linked public
-   exercise demonstrations, not imported videos.
+1. The native **Programme** tab offers **Get Certain** and **View my programme**.
+   The former opens the existing coaching enquiry at `/start-journey`. It
+   does not activate coaching; after arranging onboarding, the client can
+   import a coach's week. A successful import labels the plan **Coach plan
+   imported** without claiming to verify a membership. The hosted planner
+   sends only the imported Monday date to native through `coachWeek`.
+2. **View my programme → Create your own training** opens the same builder as
+   **Workouts → Programmes**. Choose **The Comeback** (consistency and learning),
+   **The Sculptor** (muscle), **The Standard** (strength), **The Hybrid**
+   (strength and conditioning), or **Design your own** (Full Body, Upper /
+   Lower, Push / Pull / Legs, Bro Split or From Scratch). The goals reflect
+   common fitness-centre motivations such as physical condition, appearance
+   and mastery, not demographic categories or promises of a physique.
+   See the [fitness-centre motivation study](https://doi.org/10.3390/sports14050170)
+   and [ACSM resistance training guidance](https://www.acsm.org/resistance-training-guidelines-update-2026/).
+3. Pick available days, age and lifting experience. On **Readiness**, choose
+   the option that matches the advice you've received. Selecting specific
+   restrictions opens **Movements to avoid**. If the restriction isn't covered
+   or you need advice first, Certain won't recommend exercises. Intake answers
+   are used on-device and aren't written to the programme or sent anywhere.
+   See [CDC activity guidance for older adults](https://www.cdc.gov/physical-activity-basics/guidelines/older-adults.html)
+   and [for people with chronic conditions and disabilities](https://www.cdc.gov/physical-activity-basics/guidelines/chronic-health-conditions-and-disabilities.html).
+4. Review the exercises and edit the day's focus or make it a rest day, then
+   **Save programme**. The chosen name appears in **My programme**, and the
+   planned sessions appear directly under **Workouts → Routines**. The week
+   repeats by weekday; selecting a date highlights its muscles. **View workout**
+   opens the details, and only **Start workout** starts the logger. Saved coach
+   plans, history, habits, body and lifts remain available.
 
 ### Nutrition diary and coach handoff
 

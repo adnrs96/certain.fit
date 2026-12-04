@@ -29,7 +29,7 @@ export default function Workouts() {
             Open workout in Certain <ArrowUpRight aria-hidden="true" size={17} />
           </a>
         </section>
-        <Link className="ca-text-link ca-section" to="/app/programme">
+        <Link className="ca-text-link ca-section" to="/app/programme?view=plan">
           <ArrowLeft aria-hidden="true" size={16} /> Back to this week
         </Link>
       </>
