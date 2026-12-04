@@ -95,6 +95,12 @@
 .ca-main:focus { outline: none; }
 .ca-app-native { display: block; min-height: 100dvh; background: var(--ca-bg); }
 .ca-app-native .ca-main { padding: 18px 16px 27px; }
+html[data-certain-ios-wallpaper],
+html[data-certain-ios-wallpaper] body,
+html[data-certain-ios-wallpaper] .ca-app-native { background: transparent; }
+html[data-certain-ios-wallpaper-panels] .ca-app-native .ca-card {
+  background-color: color-mix(in srgb, var(--ca-card) 90%, transparent);
+}
 .ca-topline {
   display: flex;
   align-items: center;

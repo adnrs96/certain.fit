@@ -41,6 +41,13 @@
 
 .nt-summary, .nt-panel { min-width: 0; border: 1px solid var(--nt-line); border-radius: 17px; background: var(--nt-surface); }
 .nt-summary { padding: clamp(12px, 3vw, 24px); background: linear-gradient(118deg, var(--certain-ios-glow, #261a13), var(--nt-surface) 65%); }
+html[data-certain-ios-wallpaper-panels] .ca-app-native :is(.nt-panel, .nt-plan .nt-disclosure) {
+  background-color: color-mix(in srgb, var(--nt-surface) 90%, transparent);
+}
+html[data-certain-ios-wallpaper-panels] .ca-app-native .nt-summary {
+  background: linear-gradient(118deg, color-mix(in srgb, var(--certain-ios-glow, #261a13) 90%, transparent),
+    color-mix(in srgb, var(--nt-surface) 90%, transparent) 65%);
+}
 .nt-summary-main { display: flex; align-items: center; gap: clamp(10px, 3vw, 26px); }
 .nt-summary-main > div:last-child { min-width: 0; }
 .nt-calorie-ring { position: relative; display: grid; flex: 0 0 min(31%, 132px); place-items: center; }

@@ -97,7 +97,9 @@ run `xcodegen generate --spec project.yml` from `../StrongClone` before building
 so the generated Xcode project includes the current files. Keep the bundle ID
 used by the installed app so it keeps the same workout data container.
 
-The native app has Home, Workouts, Programme, and Nutrition tabs. Workouts uses
+The native app has Home, Workouts, Programme, and Nutrition tabs. Home shows
+the latest completed workout for the local day below the greeting; tap the
+compact card for details. Workouts uses
 the existing `WorkoutStore`, active logger, routines, history, and exercise
 library. Open a built-in exercise's **About** page from the library or by
 tapping its name during a workout to see its written cues and form video or guide.
@@ -106,6 +108,31 @@ Glacier, Orchid, or Grove. The choice is applied immediately and saved on this
 installation. The native app uses the same palette for the hosted Nutrition and
 Programme views without reloading open forms. The browser preview and public
 site keep their default look.
+
+**Adaptive Theme** is an opt-in switch in the same Appearance screen. Allow
+Music access, then play a song with cover art in the iOS Music app. Certain
+uses a dimmed version of the cover behind its main screens, without changing
+your selected base theme. The workout logger dims the cover further and keeps
+set rows opaque. The app follows track changes while open and refreshes when
+you return. It can fetch the cover from Apple but does not store it, send it
+to the hosted pages, record listening history, or change playback. Only the
+switch and your selected base theme are saved.
+If playback stops, artwork is unavailable, or permission is denied, the app
+uses your selected Ember, Glacier, Orchid, or Grove theme. Spotify and other
+players aren't supported by the iOS Music app integration.
+
+For a device check, keep the `NSAppleMusicUsageDescription` from
+`../StrongClone/project.yml` when building the **StrongClone** scheme. Enable
+the [MusicKit App Service](https://developer.apple.com/documentation/musickit/using-automatic-token-generation-for-apple-music-api)
+for the signed App ID in the Apple developer portal so MusicKit can look up an
+exact track when neither player provides the cover directly. On iPhone, turn on
+Adaptive Theme and switch between a downloaded track and a streamed track
+that isn't in the library, preferably with contrasting covers.
+Check Home, Workouts, Programme, and Nutrition, then pause or turn the switch
+off to confirm the wallpaper clears without reloading an open form. Reduce
+Transparency uses a solid background. The simulator tests use generated covers;
+an iPhone is needed to verify the real Music handoff.
+
 The native app keeps its existing workout, habits and measurement stores.
 Nutrition and the **Coach's week** view show the hosted Certain diary and planner
 inside the app. They share the app's local web storage, which is separate from
@@ -270,7 +297,10 @@ native shell against local Vite, set `CERTAIN_APP_ORIGIN=http://127.0.0.1:4217`
 on the Debug iOS Simulator scheme. The release build uses the production site.
 The embedded views get their palette from the `--certain-ios-*` CSS properties
 that `ClientFoodWebView.swift` sets on the document. Keep the fallback colors
-in the web stylesheets for clients opening the preview directly.
+in the web stylesheets for clients opening the preview directly. The native
+view sets `data-certain-ios-wallpaper` only to make the embedded canvas
+transparent. It draws the artwork underneath in SwiftUI; the hosted page
+doesn't receive the image, its URL, or any track data.
 The website's Vercel deployment does not distribute a new iOS binary.
 
 ### Client app design references
@@ -292,7 +322,9 @@ training templates, sign-up flow, or paywall are bundled. **Programme**
 groups the daily plan under **Week**, beside **Habits**, **Body**, and **Lifts**. **Workouts**
 offers searchable **Routines** and **Quick start**. Each exercise has one row
 per set. Tap weight, reps, time, or distance to edit the value, then tap the
-checkmark to log that set. Tap a Previous value to copy it. Use **Add Set**
+checkmark to log that set. **Previous** shows history without changing your
+edits; use **Copy previous values** in the set-number menu to replace them.
+Use **Add Set**
 below the current sets, or swipe a row left and tap **Delete** to remove it.
 The central clock shows workout time and switches to the countdown during
 rest; tap the countdown to adjust or skip it. **Exercises**, **Add Exercise**,
