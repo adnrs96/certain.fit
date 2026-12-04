@@ -169,6 +169,61 @@ app, template, or API is used, and the website doesn't store workout logs.
    repeats by weekday; selecting a date highlights its muscles. **View workout**
    opens the details, and only **Start workout** starts the logger. Saved coach
    plans, history, habits, body and lifts remain available.
+5. To remove self-guided training, open **View my programme → … → Delete
+   programme** and confirm. This removes its schedule and planned sessions
+   from Workouts; workout history and the coach's plan are unchanged.
+
+#### Certain's progressive-overload standard
+
+| Programme | Working prescription |
+|---|---|
+| The Comeback | Two full-body sessions on available days, usually two sets of 8–12 reps per lift; keep the staple lifts consistent. |
+| The Sculptor | Start with two sets of 8–12 for new or returning lifters. The third is earned after two controlled exposures with enough reps in reserve. The regular track uses three sets and an upper/lower, mixed, or full-body week depending on availability. |
+| The Standard | Repeated strength lifts. The regular track uses three sets of 5–8; the introductory track uses two controlled sets of 8–12. |
+| The Hybrid / custom | Strength work uses rep ranges and feedback; conditioning remains timed and is not included in lift progression. |
+
+1. Keep the movement and range of motion consistent. End a set with roughly
+   **2–3 clean reps in reserve** (RIR) on the standard track, at least **3**
+   when starting, and **4 or more** with a conservative plan. Record RIR from
+   the set-number menu or the workout keyboard. It's an estimate, not a test
+   of maximal strength. Older or cleared users start conservatively; adapted
+   plans follow clinician-set limits and do not recommend load or rep increases.
+2. Log the work actually done. If every planned set was controlled at a
+   consistent weight, the next session can suggest one more rep per set up to
+   the ceiling. At the top of the range, an optional **Try …** button offers
+   a small load increase (at most about five percent) and returns to the
+   bottom of the range. If that increment isn't available, repeat the load.
+   Missing feedback or partial sets never trigger an increase. Hard sets can
+   signal reducing weight, taking more assistance, or using an easier
+   variation. Warm-ups, practice, and logs in another weight unit do not
+   advance the plan.
+3. Use **Help me start** before a new programme workout or **Starting weight
+   help** in a lift's menu. The guide asks about readiness and uses the
+   programme's pace (or asks for an age range outside a programme). Try up to
+   **five or six easy reps**. A dumbbell or kettlebell can start with a light,
+   optional reference; for a machine use a controllable minimum and for a
+   barbell use a light technique bar or no added load. Enter what you actually
+   used and how many clean reps you did. Estimate how many more you could do
+   without testing them. The practice set is never logged. If you have new
+   pain, symptoms, known limits, or aren't sure, the guide does not prescribe
+   another test or a heavier load.
+4. The native store upgrades older one-set resistance templates to two
+   working sets without changing completed workouts. Those older plans don't
+   get automatic increases because the earlier template didn't store which
+   training limits applied. Rebuilding the plan uses the new readiness rules. New
+   programme sessions only use logged sets from the same programme and unit.
+   The intake questions are not stored; the programme saves only its exercise
+   prescriptions and conservative progression settings.
+
+The market reference points are [StrongLifts' progression rules](https://stronglifts.com/stronglifts-5x5/progress/),
+[RP Hypertrophy's volume and effort feedback](https://help.rpstrength.com/hc/en-us/articles/43864744488599-Hypertrophy-App-Progressions),
+and [Fitbod's logged performance and RIR](https://help.fitbod.me/hc/en-us/articles/43489869175063-How-does-Fitbod-decide-my-sets-reps-and-weight).
+Certain uses a rep-first progression and no max-effort testing. The
+[ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/) finds higher
+weekly volume can improve hypertrophy, not that every beginner needs ten
+sets per muscle immediately. [RIR estimates vary](https://pubmed.ncbi.nlm.nih.gov/34542869/);
+when one is unclear, repeating or lightening the work is better than assuming
+the person can do more.
 
 ### Nutrition diary and coach handoff
 

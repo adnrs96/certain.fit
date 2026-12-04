@@ -5,7 +5,7 @@ import { savedRoutineName, workoutLinks } from "./nutrition/model";
 import { PageHeader, SectionHeader } from "./shared";
 
 const trackerFeatures = [
-  { title: "Training programmes", description: "Follow a guided plan or build your own split, then choose a training date to see its muscle focus.", icon: CalendarDays, href: "certainfitness://workouts/programmes" },
+  { title: "Training programmes", description: "Choose a goal or build your own split. Start light, add reps before weight, and get optional help choosing your starting load.", icon: CalendarDays, href: "certainfitness://workouts/programmes" },
   { title: "Routines and logging", description: "Start a saved routine or an open workout. See your previous sets right in the logger.", icon: ListChecks },
   { title: "History and records", description: "Review completed workouts and see the personal records you've earned.", icon: Trophy },
   { title: "Swaps and form", description: "Replace a lift during a session and open its exercise guide without leaving the workout.", icon: Repeat2 },
