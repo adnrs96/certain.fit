@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowUpRight, Dumbbell, ListChecks, Repeat2, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Dumbbell, ListChecks, Repeat2, Trophy } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { isProgrammeWorkoutId, programmeWorkouts } from "./content";
 import { savedRoutineName, workoutLinks } from "./nutrition/model";
 import { PageHeader, SectionHeader } from "./shared";
 
 const trackerFeatures = [
+  { title: "Training programmes", description: "Follow a guided plan or build your own split, then choose a training date to see its muscle focus.", icon: CalendarDays, href: "certainfitness://workouts/programmes" },
   { title: "Routines and logging", description: "Start a saved routine or an open workout. See your previous sets right in the logger.", icon: ListChecks },
   { title: "History and records", description: "Review completed workouts and see the personal records you've earned.", icon: Trophy },
   { title: "Swaps and form", description: "Replace a lift during a session and open its exercise guide without leaving the workout.", icon: Repeat2 },
@@ -56,11 +57,12 @@ export default function Workouts() {
       <section className="ca-section">
         <SectionHeader title="In the tracker" />
         <div className="ca-summary-grid">
-          {trackerFeatures.map(({ title, description, icon: Icon }) => (
+          {trackerFeatures.map(({ title, description, icon: Icon, href }) => (
             <article className="ca-card ca-panel ca-workout-feature" key={title}>
               <span className="ca-icon"><Icon aria-hidden="true" size={20} /></span>
               <h3>{title}</h3>
               <p>{description}</p>
+              {href && <a className="ca-text-link" href={href}>Open Programmes in Certain <ArrowUpRight aria-hidden="true" size={15} /></a>}
             </article>
           ))}
         </div>

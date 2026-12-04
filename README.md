@@ -122,13 +122,39 @@ instead of adding it twice.
 
 On iOS, **Open Certain Workouts** on `/app/workouts` sends
 `certainfitness://workouts` to the installed Certain app and opens the Workouts
-root. Selecting a day in the web preview instead sends
+root. **Open Programmes in Certain** sends `certainfitness://workouts/programmes`
+to the native self-guided training library. Selecting a day in the web preview sends
 `certainfitness://workouts/push`, `/pull`, or `/legs` from the associated
 Workouts detail page. The native app resolves these names against saved routines;
 it does not recreate a removed routine. Accept iOS's **Open** prompt if it appears.
 With the app installed on a booted simulator, the equivalent library check is
 `xcrun simctl openurl booted certainfitness://workouts`. No third-party Strong
 app, template, or API is used, and the website doesn't store workout logs.
+
+#### Self-guided training programmes
+
+1. In the native app, open **Workouts → Programmes** or **Programme → Training**.
+   Choose **Strength Foundations**, **Athletic Build**, or **Lean Strength**,
+   or choose **Design your own** and pick Full Body, Upper / Lower, Push / Pull /
+   Legs, Bro Split, or From Scratch.
+2. Enter age, lifting experience, available days, and your exercise readiness.
+   If a clinician has given you movement limits, choose the movements to
+   exclude. If you need advice first, Certain does not suggest a workout.
+   The intake is used on-device; the saved programme contains scheduled
+   workouts, not the age or health answers. The [CDC's activity guidance for
+   older adults](https://www.cdc.gov/physical-activity-basics/guidelines/older-adults.html)
+   and [guidance for people with chronic conditions and disabilities](https://www.cdc.gov/physical-activity-basics/guidelines/chronic-health-conditions-and-disabilities.html)
+   are general references, not individual exercise clearance.
+3. Preview the week, tap an available weekday to change its muscle groups or
+   make it a rest day, then select **Save programme**. It repeats by weekday.
+   **Edit weekly schedule** updates the saved plan without changing the coach's
+   **Week** plan or logged workouts.
+4. Tap a date in **Training** to see its highlighted muscles. **View workout**
+   opens the sets and reps; **Start workout** explicitly starts the logger.
+   The first session for a programme day has no suggested load. Later sessions
+   can show and prefill values logged for the same planned workout. Tap an
+   exercise to reach **About → Watch form demo**; these are linked public
+   exercise demonstrations, not imported videos.
 
 ### Nutrition diary and coach handoff
 
@@ -197,11 +223,11 @@ training templates, sign-up flow, or paywall are bundled. **Programme**
 groups the daily plan under **Week**, beside **Habits**, **Body**, and **Lifts**. **Workouts**
 offers searchable **Routines** and **Quick start**. Each exercise has one row
 per set. Tap weight, reps, time, or distance to edit the value, then tap the
-checkmark to log that set. Tap a Previous value to copy it, or use the plus
-beside the exercise name to add a set. The central clock shows workout time
-and switches to the countdown during rest; tap the countdown to adjust or
-skip it. **Exercises**,
-**Add Exercise**, and **Replace Exercise** all open the illustrated body-part
+checkmark to log that set. Tap a Previous value to copy it. Use **Add Set**
+below the current sets, or swipe a row left and tap **Delete** to remove it.
+The central clock shows workout time and switches to the countdown during
+rest; tap the countdown to adjust or skip it. **Exercises**, **Add Exercise**,
+and **Replace Exercise** all open the illustrated body-part
 grid. History, notes, and calculators stay in the workout or exercise menus.
 The web preview hands off logging to the native app rather than maintaining a
 second log.

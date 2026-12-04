@@ -4,7 +4,7 @@ import "./Showcase.css";
 
 const screens = [
   { to: "/app", title: "Home", detail: "See your daily targets and open your plan.", icon: House },
-  { to: "/app/workouts", title: "Workouts", detail: "Log sets and track personal bests on iOS.", icon: Dumbbell },
+  { to: "/app/workouts", title: "Workouts", detail: "Follow a guided plan or build your own. Log sets and watch form demos on iOS.", icon: Dumbbell },
   { to: "/app/programme", title: "My programme", detail: "See your week, open a workout and check off habits.", icon: ClipboardList },
   {
     to: "/app/nutrition",
