@@ -6,9 +6,7 @@ import ConversationLink from "@/components/ConversationLink";
 const HomeStoryIntro = () => (
   <section className="showcase-hero showcase-story container" id="top" aria-labelledby="home-story-title">
     <div className="showcase-copy">
-      <p className="showcase-eyebrow">Hi, I&apos;m Akshat</p>
       <h1 id="home-story-title">
-        <span>I want to help you become</span>{" "}
         <em>The Best Version of Yourself</em>
       </h1>
       <div className="showcase-body">
