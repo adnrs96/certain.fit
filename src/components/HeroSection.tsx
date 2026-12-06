@@ -21,7 +21,7 @@ const programmes: {
     background: nutritionBackground,
     eyebrow: "Our flagship Nutrition Program",
     focus: "What you eat literally changes your body and mind",
-    description: "Personalised nutrition coaching that fits your food preferences, your routine and your real life.",
+    description: "There is no single perfect diet. We will design the right fuel for your body around your limitations and life.",
     features: [
       { id: "energy", content: <><strong>More energy</strong> to take on life&apos;s bigger challenges</> },
       { id: "gut", content: <><strong>A happier gut</strong> and more comfortable digestion</> },
