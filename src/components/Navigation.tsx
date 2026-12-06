@@ -2,6 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { sitePages } from "@/lib/site-pages";
 import ConversationLink from "@/components/ConversationLink";
 import { ChevronDown } from "lucide-react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
 const navigationPages = sitePages.filter((page) => page.inHeader !== false);
 
@@ -19,30 +20,20 @@ const Navigation = () => (
         <ul>
           <li><NavLink to="/certain-app" className={({ isActive }) => isActive ? "is-current" : undefined}>Certain App</NavLink></li>
           <li>
-            <details className="nav-programmes"
-              onBlur={(event) => {
-                if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.currentTarget.open = false;
-                  event.currentTarget.querySelector("summary")?.focus();
-                }
-              }}
-            >
-              <summary>Our programmes <ChevronDown aria-hidden="true" size={13} /></summary>
-              <div className="nav-programme-menu" onClick={(event) => {
-                if (event.target instanceof Element && event.target.closest("a")) event.currentTarget.closest("details")?.removeAttribute("open");
-              }}>
-                <Link to="/#certain-nutrition">Certain Nutrition</Link>
-                <Link to="/#certain-transform">Certain Transform</Link>
-                <Link to="/programme">How coaching works</Link>
-                <Link to="/timeline">How long will it take me?</Link>
-              </div>
-            </details>
+            <DropdownMenu.Root modal={false}>
+              <DropdownMenu.Trigger className="nav-programme-trigger">
+                Our programmes <ChevronDown aria-hidden="true" size={13} />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content className="nav-programme-menu" align="start" alignOffset={-20} sideOffset={16}>
+                <DropdownMenu.Item asChild><Link to="/#certain-nutrition">Certain Nutrition</Link></DropdownMenu.Item>
+                <DropdownMenu.Item asChild><Link to="/#certain-transform">Certain Transform</Link></DropdownMenu.Item>
+                <DropdownMenu.Item asChild><Link to="/programme">How coaching works</Link></DropdownMenu.Item>
+                <DropdownMenu.Item asChild><Link to="/timeline">How long will it take me?</Link></DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
           </li>
           <li><NavLink to="/coach" className={({ isActive }) => isActive ? "is-current" : undefined}>Our story</NavLink></li>
-          <li><NavLink to="/journal" className={({ isActive }) => isActive ? "is-current" : undefined}>Journal</NavLink></li>
+          <li><NavLink to="/timeline" className={({ isActive }) => isActive ? "is-current" : undefined}>How long will it take me?</NavLink></li>
         </ul>
       </nav>
       <NavLink className="header-help" to="/faq">FAQs</NavLink>
@@ -65,7 +56,6 @@ const Navigation = () => (
           {page.label}
         </NavLink>
       ))}
-      <NavLink to="/journal">Journal</NavLink>
       <ConversationLink className="btn-ocean-lg" />
     </nav>
   </header>

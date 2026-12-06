@@ -2,13 +2,13 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import TransformationPhotos from "@/components/TransformationPhotos";
 import ConversationLink from "@/components/ConversationLink";
-import akshatPortrait from "@/assets/akshat-hero-natural-cutout.webp";
-import forestBackdrop from "@/assets/hero-forest.webp";
+import akshatPortrait from "@/assets/akshat-hero-colour-corrected.webp";
+import runningBackdrop from "@/assets/hero-running-background.webp";
 
 const HomeStoryIntro = () => (
   <section className="editorial-home-hero" id="top" aria-labelledby="home-story-title">
     <div className="editorial-hero-scene">
-      <img className="editorial-hero-nature" src={forestBackdrop} alt="" aria-hidden="true" />
+      <img className="editorial-hero-nature" src={runningBackdrop} alt="" aria-hidden="true" />
       <div className="container editorial-hero-grid">
         <div className="showcase-copy">
           <h1 id="home-story-title">
@@ -27,7 +27,7 @@ const HomeStoryIntro = () => (
           </div>
         </div>
         <figure className="editorial-hero-portrait">
-          <img src={akshatPortrait} alt="Akshat, founder of Certain Fitness, after his transformation" width="1070" height="1146" />
+          <img src={akshatPortrait} alt="Akshat, founder of Certain Fitness, after his transformation" width="1086" height="1448" />
           <figcaption>Akshat · Founder, Certain Fitness</figcaption>
         </figure>
       </div>

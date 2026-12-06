@@ -39,7 +39,7 @@ const SiteLayout = () => {
       main.current?.focus({ preventScroll: true });
     }
     previousPath.current = location.pathname;
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, location.key]);
 
   useEffect(() => {
     if (!root.current) return;

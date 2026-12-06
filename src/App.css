@@ -445,33 +445,28 @@ p {
   text-decoration: none;
 }
 
-.nav-programmes {
-  position: relative;
-}
-
-.nav-programmes summary {
-  display: flex;
+.nav-programme-trigger {
+  display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding-block: 6px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-primary);
+  font-family: inherit;
   cursor: pointer;
-  list-style: none;
   font-size: 13px;
   font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
 }
 
-.nav-programmes summary::-webkit-details-marker {
-  display: none;
-}
-
-.nav-programmes[open] summary svg {
+.nav-programme-trigger[data-state="open"] svg {
   transform: rotate(180deg);
 }
 
 .nav-programme-menu {
-  position: absolute;
-  top: calc(100% + 16px);
-  left: -20px;
+  z-index: 1;
   min-width: 250px;
   padding: 12px;
   border: 1px solid var(--border-subtle);
@@ -485,6 +480,10 @@ p {
   white-space: nowrap;
 }
 
+.main-nav .nav-programme-menu a[data-highlighted] {
+  background: var(--bg-elevated);
+}
+
 @media (max-width: 1080px) {
   .header-help { display: none; }
 }
@@ -495,6 +494,7 @@ p {
 
 .main-nav ul {
   display: flex;
+  align-items: center;
   gap: 26px;
   margin: 0;
   padding: 0;
@@ -503,7 +503,11 @@ p {
 
 .main-nav a {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   padding: 6px 0;
+  line-height: 20px;
+  white-space: nowrap;
   color: var(--ink-secondary);
   font-size: 14px;
   font-weight: 600;

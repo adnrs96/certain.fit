@@ -53,8 +53,12 @@
   font-weight: 500;
 }
 
-.app-showcase-site :is(.nav-programmes summary, .header-help) {
+.app-showcase-site :is(.nav-programme-trigger, .header-help) {
   color: var(--show-muted);
+}
+
+.app-showcase-site .nav-programme-menu a[data-highlighted] {
+  background: #292724;
 }
 
 .app-showcase-site .nav-programme-menu {
