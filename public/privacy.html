@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy | Certain Health</title>
+    <meta name="description" content="How Certain Health handles account authentication, on-device workout and body-measurement data, barcode camera access, Apple Music artwork, and account deletion." />
+    <link rel="canonical" href="https://www.certain.fit/privacy" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0a0a;
+        --panel: #161412;
+        --border: #312b27;
+        --ink: #f7f5f2;
+        --muted: #b8b0a8;
+        --accent: #ff6a12;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+        padding: 40px 20px 72px;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .brand {
+        display: inline-block;
+        text-decoration: none;
+        color: var(--ink);
+        margin-bottom: 32px;
+      }
+      .brand-word {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+      .brand-sub {
+        margin-top: 4px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        color: var(--accent);
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(28px, 5vw, 40px);
+        line-height: 1.15;
+        margin: 0 0 8px;
+      }
+      .updated {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0 0 28px;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 16px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+      p, li {
+        color: var(--muted);
+        font-size: 15px;
+        margin: 0 0 10px;
+      }
+      p:last-child, ul:last-child { margin-bottom: 0; }
+      ul { padding-left: 20px; }
+      a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/">
+        <div class="brand-word">Certain</div>
+        <div class="brand-sub">HEALTH</div>
+      </a>
+
+      <h1>Privacy Policy</h1>
+      <p class="updated">Effective date: December 6, 2026</p>
+
+      <section>
+        <h2>1. Overview &amp; Zero-Tracking Commitment</h2>
+        <p>Certain Health (&ldquo;Certain&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) provides workout logging, progressive strength programming, nutrition tracking, and optional 1-on-1 human coaching. We do <strong>not</strong> sell personal data, use third-party advertising SDKs, or track you across third-party apps or websites.</p>
+      </section>
+
+      <section>
+        <h2>2. Account &amp; Sign-In Data</h2>
+        <p>When you sign in or create an account in the Certain iOS app (via email, Sign in with Apple, or Google), authentication is processed using OAuth 2.0 with S256 PKCE through WorkOS. We receive your account identifier, email address, and optional display name solely to authenticate your session and isolate your account data on your device. Session credentials are stored in the iOS Keychain protected with device-only hardware encryption.</p>
+      </section>
+
+      <section>
+        <h2>3. Workouts, Body Metrics, Nutrition &amp; Progress Photos</h2>
+        <ul>
+          <li><strong>Workouts, Routines &amp; Body Measurements:</strong> Logged sets, personal records, daily habits, body weight, body-fat percentage, and circumference measurements are stored locally on your iPhone in an account-scoped file protected with iOS Data Protection and excluded from unencrypted backups.</li>
+          <li><strong>Nutrition Diary:</strong> Daily calorie/protein targets and logged meals in the Nutrition view are stored locally on your device unless you explicitly export or share a plan with your coach.</li>
+          <li><strong>Progress Photos:</strong> Front and side physique check-in photos selected in Programme &rarr; Body are previewed in memory on your device only and are never saved to disk or uploaded to any server.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Device Permissions (Camera, Apple Music &amp; Notifications)</h2>
+        <ul>
+          <li><strong>Camera:</strong> Used exclusively when you open the barcode scanner in Nutrition to scan packaged-food barcodes. Camera frames are processed live on your device and are never recorded or transmitted.</li>
+          <li><strong>Apple Music / Media Library:</strong> When you enable <em>Adaptive Theme</em> in Settings &rarr; Appearance, Certain reads the album artwork of the currently playing song in Apple Music to tint your app wallpaper. Certain never stores or transmits your listening history.</li>
+          <li><strong>Notifications &amp; Live Activities:</strong> Used solely to display active workout timers on your Lock Screen / Dynamic Island and alert you when a rest timer finishes.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. In-App Account Deletion &amp; Data Removal</h2>
+        <p>You can permanently delete your account and wipe all local workouts, body measurements, nutrition diary entries, and Keychain credentials at any time inside the iOS app by opening <strong>Home &rarr; Settings (gear icon) &rarr; Account &rarr; Delete Account</strong>.</p>
+        <p>You may also reset local device data without deleting your account under <strong>Settings &rarr; Data &amp; Export &rarr; Reset Local Data</strong>, or request assistance via <a href="https://www.certain.fit/start-journey">certain.fit/start-journey</a>.</p>
+      </section>
+    </main>
+  </body>
+</html>
