@@ -20,7 +20,7 @@ const programmes: {
     id: "certain-nutrition",
     background: nutritionBackground,
     eyebrow: "Our flagship Nutrition Program",
-    focus: "What you eat literally changes your body.",
+    focus: "What you eat literally changes your body and mind",
     description: "Personalised nutrition coaching that fits your food preferences, your routine and your real life.",
     features: [
       { id: "energy", content: <><strong>More energy</strong> to take on life&apos;s bigger challenges</> },
