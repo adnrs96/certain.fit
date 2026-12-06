@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import TransformationPhotos from "@/components/TransformationPhotos";
 import ConversationLink from "@/components/ConversationLink";
-import akshatPortrait from "@/assets/akshat-transformation-after.webp";
+import akshatPortrait from "@/assets/akshat-hero-colour-corrected.webp";
 
 const HomeStoryIntro = () => (
   <section className="editorial-home-hero" id="top" aria-labelledby="home-story-title">
@@ -24,7 +24,7 @@ const HomeStoryIntro = () => (
         </div>
       </div>
       <figure className="editorial-hero-portrait">
-        <img src={akshatPortrait} alt="Akshat, founder of Certain Fitness, after his transformation" width="1200" height="1600" />
+        <img src={akshatPortrait} alt="Akshat, founder of Certain Fitness, after his transformation" width="1086" height="1448" />
         <figcaption>Akshat · Founder, Certain Fitness</figcaption>
       </figure>
     </div>
