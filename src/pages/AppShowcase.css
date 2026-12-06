@@ -8,7 +8,8 @@
   --show-ink: #1b110b;
   --font-serif: "Newsreader", Georgia, serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --header-h: 84px;
+  --nav-h: 80px;
+  --header-h: calc(var(--nav-h) + var(--announcement-h));
   font-family: var(--font-sans);
   font-optical-sizing: auto;
 }
@@ -29,7 +30,9 @@
 }
 
 .app-showcase-site .header-inner {
-  height: var(--header-h);
+  max-width: none;
+  padding-inline: 32px;
+  height: var(--nav-h);
   gap: 28px;
 }
 
@@ -48,6 +51,15 @@
 .app-showcase-site .main-nav a {
   font-size: 13px;
   font-weight: 500;
+}
+
+.app-showcase-site :is(.nav-programmes summary, .header-help) {
+  color: var(--show-muted);
+}
+
+.app-showcase-site .nav-programme-menu {
+  border-color: var(--show-stroke);
+  background: var(--show-card);
 }
 
 .app-showcase-site .header-cta,
@@ -478,7 +490,7 @@
 }
 
 @media (max-width: 1080px) {
-  .app-showcase-site { --header-h: 72px; }
+  .app-showcase-site { --nav-h: 72px; }
   .app-showcase-site .container { padding-inline: 32px; }
   .app-screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
   .app-capabilities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
@@ -486,7 +498,7 @@
 }
 
 @media (max-width: 680px) {
-  .app-showcase-site { --header-h: 68px; }
+  .app-showcase-site { --nav-h: 68px; }
   .app-showcase-site .container { padding-inline: 24px; }
   .app-showcase-site .app-showcase .showcase-hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-block: 48px 64px; }
   .app-showcase-site .showcase-copy h1 { font-size: 62px; }
