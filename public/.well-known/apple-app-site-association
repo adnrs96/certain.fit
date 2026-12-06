@@ -1,0 +1,22 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "JY7TUDWWUH.com.certain.app"
+        ],
+        "components": [
+          {
+            "/": "/auth/callback",
+            "comment": "Certain iOS WorkOS OAuth PKCE callback"
+          }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "JY7TUDWWUH.com.certain.app"
+    ]
+  }
+}

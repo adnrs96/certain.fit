@@ -5,6 +5,8 @@
     { "src": "^/life-happens/?$", "status": 308, "headers": { "Location": "/programme" } },
     { "src": "^/(certain-app|coach|how-it-works|journal|timeline|programme|start-journey|faq)/$", "status": 308, "headers": { "Location": "/$1" } },
     { "src": "^/(certain-app|coach|how-it-works|journal|timeline|programme|start-journey|faq)$", "dest": "/$1.html" },
+    { "src": "^/\\.well-known/apple-app-site-association$", "dest": "/.well-known/apple-app-site-association", "headers": { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } },
+    { "src": "^/auth/callback/?$", "dest": "/auth-callback.html", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" } },
     { "src": "^/app(?:/.*)?$", "dest": "/app.html", "headers": { "X-Robots-Tag": "noindex, follow" } },
     { "src": "^/(sitemap(?:-pages)?\\.xml)/?$", "dest": "/$1", "headers": { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate" } },
     { "handle": "filesystem" },
