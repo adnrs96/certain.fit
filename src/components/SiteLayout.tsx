@@ -8,6 +8,7 @@ import { initializeEstimator } from "@/lib/estimator";
 import { certainAppPath, legacySectionRoutes, sitePages } from "@/lib/site-pages";
 import "@/App.css";
 import "@/components/estimator.css";
+import "@/pages/Editorial.css";
 
 const SiteLayout = () => {
   const root = useRef<HTMLDivElement>(null);
@@ -58,7 +59,7 @@ const SiteLayout = () => {
   }, [pageTitle]);
 
   return (
-    <div ref={root} className={isShowcase ? "certain-website showcase-site" : "certain-website"}>
+    <div ref={root} className={`certain-website editorial-site${isShowcase ? " showcase-site" : ""}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>

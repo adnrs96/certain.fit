@@ -2,33 +2,48 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import TransformationPhotos from "@/components/TransformationPhotos";
 import ConversationLink from "@/components/ConversationLink";
+import akshatPortrait from "@/assets/akshat-transformation-after.webp";
 
 const HomeStoryIntro = () => (
-  <section className="showcase-hero showcase-story container" id="top" aria-labelledby="home-story-title">
-    <div className="showcase-copy">
-      <h1 id="home-story-title">
-        <em>The Best Version of Yourself</em>
-      </h1>
-      <div className="showcase-body">
-        <p>
-          I help people in stressful jobs like tech transform into their best
-          selves. Having lost 40+ kg myself, I truly believe obesity is more
-          than a diet problem.
-        </p>
-        <p>
-          At <strong>Certain Fitness</strong>, our mission is to help people
-          reclaim their <strong>health, physical capabilities, confidence</strong>{" "}
-          and <strong>freedom</strong> through a simple, curated system.
-        </p>
+  <section className="editorial-home-hero" id="top" aria-labelledby="home-story-title">
+    <div className="container editorial-hero-grid">
+      <div className="showcase-copy">
+        <h1 id="home-story-title">
+          The Best Version of Yourself
+        </h1>
+        <div className="showcase-body">
+          <p>
+            I help people in stressful jobs like tech transform into their best
+            selves. Having lost 40+ kg myself, I truly believe obesity is more
+            than a diet problem.
+          </p>
+        </div>
+        <div className="showcase-actions">
+          <ConversationLink className="showcase-primary" label="Get in touch" />
+          <Link className="showcase-secondary" to="/coach">Read my story <ArrowRight aria-hidden="true" size={16} /></Link>
+        </div>
       </div>
-      <div className="showcase-actions">
-        <ConversationLink className="showcase-primary" label="Get in touch" />
-        <Link className="showcase-secondary" to="/coach">Read my story <ArrowRight aria-hidden="true" size={16} /></Link>
-      </div>
+      <figure className="editorial-hero-portrait">
+        <img src={akshatPortrait} alt="Akshat, founder of Certain Fitness, after his transformation" width="1200" height="1600" />
+        <figcaption>Akshat · Founder, Certain Fitness</figcaption>
+      </figure>
     </div>
-    <div className="showcase-story-photos">
-      <p>FAANG Senior SWE</p>
-      <TransformationPhotos beforeCaption="Before" afterCaption="Now" />
+    <div className="container editorial-story">
+      <div className="editorial-story-copy">
+        <p className="showcase-eyebrow">The story behind Certain</p>
+        <h2>Built on lived experience.</h2>
+        <div className="showcase-body">
+          <p>
+            At <strong>Certain Fitness</strong>, our mission is to help people
+            reclaim their <strong>health, physical capabilities, confidence</strong>{" "}
+            and <strong>freedom</strong> through a simple, curated system.
+          </p>
+        </div>
+      </div>
+      <div className="showcase-story-photos">
+        <p>FAANG Senior SWE</p>
+        <TransformationPhotos beforeCaption="Before" afterCaption="Now" />
+      </div>
     </div>
   </section>
 );

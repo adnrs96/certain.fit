@@ -14,13 +14,7 @@ const Navigation = () => (
       <nav className="main-nav" aria-label="Main">
         <ul>
           <li>
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) => isActive ? "is-current" : undefined}
-            >
-              Home
-            </NavLink>
+            <Link to="/#programme-introduction">Programmes</Link>
           </li>
           {navigationPages.map((page) => (
             <li key={page.path}>
@@ -49,9 +43,7 @@ const Navigation = () => (
       </button>
     </div>
     <nav className="mobile-menu" id="mobile-menu" aria-label="Mobile" hidden>
-      <NavLink to="/" end>
-        Home
-      </NavLink>
+      <Link to="/#programme-introduction">Programmes</Link>
       {navigationPages.map((page) => (
         <NavLink key={page.path} to={page.path}>
           {page.label}
