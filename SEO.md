@@ -93,6 +93,17 @@ office addresses, social accounts or guarantees.
      paste `https://www.certain.fit/sitemap-pages.xml` into **URL Inspection**,
      click **Test Live URL**, and verify **Crawl allowed? Yes** and **Page
      fetch: Successful**.
+   - **Pending queue state on new properties (`Type: Unknown` + blank `Last
+     read` + `Couldn't fetch`)**: Google Search Console has no `"Pending"` label
+     in the Sitemaps table. On a newly added or low-crawl-demand property (when
+     Overview still says *"Processing data, please check again in a day or
+     so"*), Search Console displays `Type: Unknown`, an empty `Last read` date,
+     and `Couldn't fetch` before Googlebot's async sitemap job has run its first
+     fetch. Once **Test Live URL** in **URL Inspection** confirms `Page fetch:
+     Successful`, **leave the submitted sitemap row in place** (do not
+     repeatedly delete and re-add it, which resets queue progress) and use
+     **Request Indexing** on `https://www.certain.fit/` to trigger initial
+     crawling.
 4. Use **URL inspection** on the homepage and important public pages (`https://www.certain.fit/`,
    `/coach`, `/programme`, `/certain-app`). Test the live URL and check that the
    rendered content and canonical URL are correct.
