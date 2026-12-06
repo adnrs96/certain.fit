@@ -1,0 +1,287 @@
+.app-showcase-site {
+  --show-bg: #0c0c0c;
+  --show-card: #181818;
+  --show-stroke: #33312e;
+  --show-text: #f6f2eb;
+  --show-muted: #b9b3aa;
+  --show-orange: #ff813e;
+  --show-ink: #1b110b;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --header-h: 84px;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+}
+
+.app-showcase-site .container {
+  max-width: 1248px;
+  padding-inline: 48px;
+}
+
+.app-showcase-site :focus-visible {
+  outline: 2px solid var(--show-orange);
+  outline-offset: 4px;
+}
+
+.app-showcase-site .site-header,
+.app-showcase-site .site-header.is-scrolled {
+  background: rgba(12, 12, 12, 0.97);
+}
+
+.app-showcase-site .header-inner {
+  height: var(--header-h);
+  gap: 28px;
+}
+
+.app-showcase-site .brand-script {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.app-showcase-site .brand-sub {
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.app-showcase-site .main-nav a {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.app-showcase-site .header-cta,
+.app-showcase-site .mobile-menu .btn-ocean-lg {
+  min-height: 50px;
+  border-radius: 3px;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.app-showcase-site .menu-toggle {
+  border-radius: 3px;
+  background: transparent;
+}
+
+.app-showcase-site .app-showcase .showcase-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 88px);
+  padding-block: 80px 96px;
+}
+
+.app-showcase-site .showcase-copy h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(58px, 6vw, 84px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.app-showcase-site .showcase-copy h1 em {
+  color: var(--show-orange);
+  font-style: normal;
+}
+
+.app-showcase-site .showcase-eyebrow {
+  color: var(--show-orange);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.app-showcase-site .showcase-copy > p:not(.showcase-eyebrow) {
+  max-width: 36ch;
+  margin-block: 24px 32px;
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+.app-showcase-site .showcase :is(.showcase-primary, .showcase-secondary) {
+  min-height: 52px;
+  padding: 14px 22px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
+.app-showcase-site .showcase-primary:hover {
+  background: #ffa06c;
+}
+
+.app-showcase-site .showcase-copy > p.app-preview-note {
+  margin-top: 28px;
+  color: var(--show-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.app-screenshot-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.app-hero-screen {
+  min-width: 0;
+  margin: 0;
+}
+
+.app-hero-screen-secondary {
+  margin-top: 72px;
+}
+
+.app-hero-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 6px;
+  border: 1px solid #45413b;
+  border-radius: 22px;
+  background: #191715;
+  box-shadow: 0 24px 60px #0007;
+}
+
+.app-hero-screen figcaption {
+  padding-top: 16px;
+  color: var(--show-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.app-showcase-site .app-screen-section {
+  padding-block: 88px 104px;
+}
+
+.app-showcase-site .app-screen-section h2 {
+  margin-bottom: 20px;
+  font-family: var(--font-serif);
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.app-screen-section h2 em {
+  color: var(--show-orange);
+  font-style: normal;
+}
+
+.app-screen-intro {
+  margin: 0 0 48px;
+  color: var(--show-muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.app-screen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 28px;
+}
+
+.app-screen-card {
+  display: block;
+  min-width: 0;
+  color: var(--show-text);
+  text-decoration: none;
+}
+
+.app-screen-image {
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid var(--show-stroke);
+  border-radius: 18px;
+  background: #161514;
+  transition: border-color 0.2s ease;
+}
+
+.app-screen-card:hover .app-screen-image {
+  border-color: var(--show-orange);
+}
+
+.app-screen-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 13px;
+}
+
+.app-screen-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.app-screen-heading svg {
+  flex: none;
+  color: var(--show-orange);
+}
+
+.app-screen-heading svg:last-child {
+  margin-left: auto;
+}
+
+.app-screen-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.app-screen-card p {
+  margin: 14px 0 0;
+  color: var(--show-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.app-screen-disclaimer {
+  max-width: 660px;
+  margin: 48px 0 0;
+  color: var(--show-muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.app-showcase-site .site-footer {
+  border-color: var(--show-stroke);
+  background: #10100f;
+}
+
+.app-showcase-site .footer-links h2 {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.app-showcase-site .conversation-link {
+  text-shadow: none;
+}
+
+@media (max-width: 1080px) {
+  .app-showcase-site { --header-h: 72px; }
+  .app-showcase-site .container { padding-inline: 32px; }
+  .app-screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
+}
+
+@media (max-width: 680px) {
+  .app-showcase-site { --header-h: 68px; }
+  .app-showcase-site .container { padding-inline: 24px; }
+  .app-showcase-site .app-showcase .showcase-hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-block: 48px 64px; }
+  .app-showcase-site .showcase-copy h1 { font-size: 62px; }
+  .app-showcase-site .showcase-copy > p:not(.showcase-eyebrow) { font-size: 16px; }
+  .app-showcase-site .showcase-copy > p.app-preview-note { font-size: 12px; }
+  .app-screenshot-stack { grid-template-columns: minmax(0, 1fr); width: min(100%, 300px); justify-self: center; }
+  .app-hero-screen-secondary { display: none; }
+  .app-showcase-site .app-screen-section { padding-block: 64px; }
+}
+
+@media (max-width: 560px) {
+  .app-screen-grid { grid-template-columns: minmax(0, 1fr); max-width: 340px; margin-inline: auto; gap: 44px; }
+}

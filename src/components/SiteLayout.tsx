@@ -18,7 +18,8 @@ const SiteLayout = () => {
   const navigate = useNavigate();
   const pathname = location.pathname.replace(/\/$/, "") || "/";
   const isHome = location.pathname === "/";
-  const isShowcase = isHome || pathname === certainAppPath;
+  const isAppShowcase = pathname === certainAppPath;
+  const isShowcase = isHome || isAppShowcase;
   const pageTitle =
     pathname === "/start-journey"
       ? "Work with Akshat"
@@ -59,7 +60,9 @@ const SiteLayout = () => {
   }, [pageTitle]);
 
   return (
-    <div ref={root} className={`certain-website editorial-site${isShowcase ? " showcase-site" : ""}`}>
+    <div ref={root} className={isAppShowcase
+      ? "certain-website showcase-site app-showcase-site"
+      : `certain-website editorial-site${isHome ? " showcase-site" : ""}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>

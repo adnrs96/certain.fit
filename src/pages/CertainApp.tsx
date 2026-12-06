@@ -1,61 +1,51 @@
-import { ArrowDown, ArrowDownRight, ArrowRight, CalendarDays, Check, ChevronRight, ClipboardList, Dumbbell, House, Utensils, Zap } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowRight, ClipboardList, Dumbbell, House, Utensils } from "lucide-react";
 import { Link } from "react-router-dom";
+import homeScreen from "@/assets/app-screenshots/home.webp";
+import workoutScreen from "@/assets/app-screenshots/workouts.webp";
+import programmeScreen from "@/assets/app-screenshots/programme.webp";
+import nutritionScreen from "@/assets/app-screenshots/nutrition.webp";
 import "./Showcase.css";
+import "./AppShowcase.css";
 
 const screens = [
-  { to: "/app", title: "Home", detail: "See your daily targets and open your plan.", icon: House },
-  { to: "/app/workouts", title: "Workouts", detail: "Follow a guided plan or build your own. Log sets and watch form demos on iOS.", icon: Dumbbell },
-  { to: "/app/programme", title: "My programme", detail: "See your week, open a workout and check off habits.", icon: ClipboardList },
+  {
+    to: "/app",
+    title: "Home",
+    detail: "See your daily targets and open your plan.",
+    icon: House,
+    image: homeScreen,
+    alt: "Actual Certain Home screen showing daily targets and a programme shortcut",
+  },
+  {
+    to: "/app/workouts",
+    title: "Workouts",
+    detail: "Follow a guided plan or build your own. Log sets and watch form demos on iOS.",
+    icon: Dumbbell,
+    image: workoutScreen,
+    alt: "Actual Certain Workouts screen with the iOS workout tracker handoff",
+  },
+  {
+    to: "/app/programme?view=plan",
+    title: "My programme",
+    detail: "See your week, open a workout and check off habits.",
+    icon: ClipboardList,
+    image: programmeScreen,
+    alt: "Actual Certain programme screen showing the training week and a selected day",
+  },
   {
     to: "/app/nutrition",
     title: "Nutrition",
     detail: "Log Indian foods, save recipes and scan packaged foods.",
     note: "See when your food log suggests a vitamin or mineral may be trending low.",
     icon: Utensils,
+    image: nutritionScreen,
+    alt: "Actual Certain Nutrition screen with calories, macros and the food diary",
   },
 ];
 
-function AppVisual() {
-  const days = [
-    { day: "MON", date: 9, routine: "Push day", done: true },
-    { day: "TUE", date: 10, routine: "Rest day", done: false },
-    { day: "WED", date: 11, routine: "Pull day", done: false },
-    { day: "THU", date: 12, routine: "Rest day", done: false },
-    { day: "FRI", date: 13, routine: "Legs & core", done: false },
-  ];
-
-  return (
-    <div className="showcase-app-visual" aria-hidden="true">
-      <div className="showcase-phone">
-        <div className="showcase-phone-brand"><Zap size={15} fill="currentColor" /> CERTAIN</div>
-        <div className="showcase-phone-title">My programme</div>
-        <div className="showcase-phone-calendar">
-          <div className="showcase-phone-week">This week <CalendarDays size={14} /></div>
-          {days.map(({ day, date, routine, done }) => (
-            <div className={`showcase-phone-day ${routine === "Rest day" ? "" : "showcase-phone-training"}`} key={day}>
-              <span>{day}<strong>{date}</strong></span>
-              <span>{routine}</span>
-              {done ? <Check size={14} /> : routine !== "Rest day" ? <ChevronRight size={14} /> : null}
-            </div>
-          ))}
-        </div>
-        <div className="showcase-phone-nav">
-          {screens.map(({ title, icon: Icon }) => <span key={title}><Icon size={16} /></span>)}
-        </div>
-      </div>
-      <div className="showcase-workout-card">
-        <p><Dumbbell size={16} /> Workout details</p>
-        <strong>Pull day</strong>
-        <span>Back &amp; biceps</span>
-        <div>Start workout <ArrowRight size={15} /></div>
-      </div>
-    </div>
-  );
-}
-
 export default function CertainApp() {
   return (
-    <div className="showcase">
+    <div className="showcase app-showcase">
       <section className="showcase-hero showcase-app-hero container" aria-labelledby="certain-app-title">
         <div className="showcase-copy">
           <p className="showcase-eyebrow">Your coaching companion</p>
@@ -63,26 +53,47 @@ export default function CertainApp() {
           <p>Your training week, daily habits and nutrition targets in one place.</p>
           <div className="showcase-actions">
             <Link className="showcase-primary" to="/app">Explore app preview <ArrowRight aria-hidden="true" size={17} /></Link>
-            <a className="showcase-secondary" href="#app-features">See features <ArrowDown aria-hidden="true" size={16} /></a>
+            <a className="showcase-secondary" href="#app-features">See the screens <ArrowDown aria-hidden="true" size={16} /></a>
           </div>
+          <p className="app-preview-note">Actual app screens. A closer look at your everyday companion.</p>
         </div>
-        <AppVisual />
+        <div className="app-screenshot-stack">
+          <figure className="app-hero-screen app-hero-screen-secondary">
+            <img src={programmeScreen} alt="Certain's actual weekly programme screen" width="780" height="1800" />
+            <figcaption>Your week, connected.</figcaption>
+          </figure>
+          <figure className="app-hero-screen">
+            <img src={nutritionScreen} alt="Certain's actual nutrition diary screen" width="780" height="1800" />
+            <figcaption>Your food, understood.</figcaption>
+          </figure>
+        </div>
       </section>
 
-      <section className="showcase-section" id="app-features" aria-labelledby="app-features-title">
+      <section className="showcase-section app-screen-section" id="app-features" aria-labelledby="app-features-title">
         <div className="container">
-          <h2 id="app-features-title">Inside the app</h2>
-          <div className="showcase-cards showcase-feature-grid">
-            {screens.map(({ to, title, detail, note, icon: Icon }) => (
-              <Link className="showcase-card" to={to} key={to}>
-                <Icon className="showcase-card-icon" aria-hidden="true" size={23} />
-                <ArrowDownRight className="showcase-card-arrow" aria-hidden="true" size={18} />
-                <h3>{title}</h3>
+          <p className="showcase-eyebrow">A look inside</p>
+          <h2 id="app-features-title">Made for your <em>real life.</em></h2>
+          <p className="app-screen-intro">Four screens. One place to keep moving forward.</p>
+          <div className="app-screen-grid">
+            {screens.map(({ to, title, detail, note, icon: Icon, image, alt }) => (
+              <Link className="app-screen-card" to={to} key={to}>
+                <div className="app-screen-image">
+                  <img src={image} alt={alt} width="780" height="1800" loading="lazy" decoding="async" />
+                </div>
+                <div className="app-screen-heading">
+                  <Icon aria-hidden="true" size={18} />
+                  <h3>{title}</h3>
+                  <ArrowUpRight aria-hidden="true" size={18} />
+                </div>
                 <p>{detail}</p>
                 {note && <p>{note}</p>}
               </Link>
             ))}
           </div>
+          <p className="app-screen-disclaimer">
+            Screens captured from the Certain web preview with example data.
+            Workout logging and form demos use the installed Certain iOS app.
+          </p>
         </div>
       </section>
     </div>
