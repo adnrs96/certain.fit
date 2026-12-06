@@ -1,0 +1,324 @@
+.app-music-preview.music-mood-demo {
+  padding: 24px;
+  border-color: var(--mood-accent);
+  background: radial-gradient(ellipse at top left, var(--mood-glow), transparent 70%), #171417;
+  transition: border-color 600ms ease;
+}
+
+.music-mood-controls,
+.music-mood-options {
+  display: flex;
+  gap: 8px;
+}
+
+.music-mood-controls {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.music-mood-options {
+  flex: 1;
+  min-width: 0;
+}
+
+.music-mood-controls button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff30;
+  border-radius: 6px;
+  background: #101016;
+  color: #f6f2eb;
+  font: 500 12px / 1.4 var(--font-sans);
+  cursor: pointer;
+}
+
+.music-mood-options button {
+  flex: 1;
+  min-width: 0;
+}
+
+.music-mood-controls button[aria-pressed="true"] {
+  border-color: var(--mood-accent);
+  color: var(--mood-accent);
+  background: #ffffff0c;
+}
+
+.music-mood-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  flex: none;
+}
+
+.music-mood-phone {
+  width: min(100%, 260px);
+  margin-inline: auto;
+}
+
+.music-mood-screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 1206 / 2622;
+  overflow: hidden;
+  padding: 20px 12px 10px;
+  color: #fff;
+  font: 400 10px / 1.5 var(--font-sans);
+}
+
+.music-mood-backgrounds,
+.music-mood-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.music-mood-background {
+  opacity: 0;
+  transition: opacity 650ms ease;
+}
+
+.music-mood-background[data-active="true"] {
+  opacity: 1;
+}
+
+.music-mood-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.music-mood-background > .music-mood-art {
+  opacity: 0.65;
+}
+
+.music-mood-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: music-mood-orbit 24s linear infinite;
+}
+
+.music-mood-status {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  font-size: 9px;
+}
+
+.music-mood-content {
+  flex: 1;
+  min-height: 0;
+  animation: music-mood-enter 500ms ease both;
+}
+
+.music-mood-content header {
+  margin-bottom: 12px;
+}
+
+.music-mood-content header > span {
+  color: var(--mood-accent);
+  font-size: 9px;
+}
+
+.music-mood-content h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.music-mood-glass {
+  border: 1px solid #ffffff18;
+  border-radius: 10px;
+  background: #101018dd;
+}
+
+.music-mood-timer {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 9px;
+}
+
+.music-mood-timer strong {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.music-mood-timer span:last-child,
+.music-mood-sets h4,
+.music-mood-energy > strong,
+.music-mood-meals h4 {
+  color: var(--mood-accent);
+}
+
+.music-mood-sets,
+.music-mood-meals {
+  margin-top: 10px;
+  padding: 10px;
+}
+
+.music-mood-content h4 {
+  margin: 0 0 8px;
+  font-size: 10px;
+}
+
+.music-mood-sets table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.music-mood-sets th {
+  color: #bbb8c4;
+  font-size: 8px;
+  font-weight: 400;
+}
+
+.music-mood-sets td {
+  padding: 5px 0;
+}
+
+.music-mood-sets td svg {
+  display: block;
+  margin-inline: auto;
+  color: var(--mood-accent);
+}
+
+.music-mood-energy {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+}
+
+.music-mood-energy > strong {
+  font-size: 20px;
+}
+
+.music-mood-energy dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 0;
+}
+
+.music-mood-energy dt {
+  color: #bbb8c4;
+  font-size: 8px;
+}
+
+.music-mood-energy dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.music-mood-meals p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 2px;
+}
+
+.music-mood-meals > span {
+  color: #bbb8c4;
+  font-size: 9px;
+}
+
+.music-mood-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px;
+}
+
+.music-mood-cover {
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 5px;
+  flex: none;
+}
+
+.music-mood-now-playing > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.music-mood-now-playing strong,
+.music-mood-now-playing span {
+  display: block;
+}
+
+.music-mood-now-playing span {
+  color: #bbb8c4;
+  font-size: 8px;
+}
+
+.music-mood-now-playing > svg {
+  color: var(--mood-accent);
+  flex: none;
+}
+
+.music-mood-nav {
+  display: flex;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: #101018ee;
+}
+
+.music-mood-nav button {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #bbb8c4;
+  font: 400 9px / 1.4 var(--font-sans);
+  cursor: pointer;
+}
+
+.music-mood-nav button[aria-pressed="true"] {
+  color: var(--mood-accent);
+  background: #ffffff0b;
+}
+
+.music-mood-caption {
+  margin: 18px 0 0;
+  color: var(--show-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.music-mood-demo[data-playing="false"] .music-mood-orbit {
+  animation-play-state: paused;
+}
+
+@keyframes music-mood-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes music-mood-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 680px) {
+  .app-music-preview.music-mood-demo { padding: 16px; }
+  .music-mood-controls, .music-mood-options { gap: 6px; }
+  .music-mood-controls button { padding-inline: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-mood-demo *,
+  .app-music-preview.music-mood-demo {
+    animation: none;
+    transition: none;
+  }
+}

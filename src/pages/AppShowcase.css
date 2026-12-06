@@ -337,31 +337,6 @@
   background: radial-gradient(ellipse at top left, #ff813e33, transparent 70%), linear-gradient(145deg, #30201d, #171417);
 }
 
-.app-music-screens {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
-.app-music-screen {
-  min-width: 0;
-  margin: 0;
-}
-
-.app-music-screen:last-child {
-  margin-top: 72px;
-}
-
-.app-music-screen figcaption {
-  margin-top: 16px;
-  color: var(--show-muted);
-  font-size: 11px;
-  line-height: 1.6;
-  text-align: center;
-  text-wrap: balance;
-}
-
 .app-screen-credit {
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
@@ -624,8 +599,6 @@
   .app-tablet-copy { grid-row: 1; }
   .app-music-section { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 48px; }
   .app-music-preview { width: 100%; max-width: 480px; justify-self: center; padding: 16px; }
-  .app-music-screens { gap: 16px; }
-  .app-music-screen:last-child { margin-top: 48px; }
 }
 
 @media (max-width: 560px) {

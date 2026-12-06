@@ -1,6 +1,7 @@
 import { Activity, ArrowDown, ArrowUpRight, ArrowRight, CalendarDays, ClipboardList, Dumbbell, House, Music2, Timer, Utensils, Video } from "lucide-react";
 import { Link } from "react-router-dom";
 import AppDeviceFrame from "@/components/AppDeviceFrame";
+import MusicMoodDemo from "@/components/MusicMoodDemo";
 import homeScreen from "@/assets/app-screenshots/home.webp";
 import activeWorkoutScreen from "@/assets/app-screenshots/workout-active.webp";
 import programmeScreen from "@/assets/app-screenshots/programme.webp";
@@ -119,36 +120,25 @@ export default function CertainApp() {
       <section className="app-music-section container" id="app-music" aria-labelledby="app-music-title">
         <div className="app-music-copy">
           <p className="showcase-eyebrow">Music-reactive appearance</p>
-          <h2 id="app-music-title">Your soundtrack.<br /><em>Your space.</em></h2>
-          <p>With Adaptive Appearance, Certain follows the artwork and colours of your now-playing music. Bring a little of your personality into every workout and food log.</p>
+          <h2 id="app-music-title">Your mood changes.<br /><em>Your app follows.</em></h2>
+          <p>Disco energy, a metal workout, or Hindi favourites. Change what you're listening to and Certain changes with you: artwork, colours and the feel of your screens.</p>
           <ul className="app-music-points">
             <li>
-              <h3>Your music, in the background.</h3>
-              <p>Now-playing artwork from Apple Music and connected music sources becomes part of your app.</p>
+              <h3>Disco. Metal. Hindi.</h3>
+              <p>Different soundtracks, different energy. Pick a music mood in the demo and watch the app change.</p>
             </li>
             <li>
-              <h3>A colour palette with personality.</h3>
-              <p>Music-inspired colours give your training and nutrition screens a more personal feel.</p>
+              <h3>More than a background.</h3>
+              <p>Artwork and music-inspired colours change together across workout and nutrition screens.</p>
             </li>
             <li>
               <h3>Always your choice.</h3>
               <p>Use Adaptive Appearance, or stick with your preferred colour theme.</p>
             </li>
           </ul>
-          <p className="app-music-note">Available on iOS. These actual app screens use example data and illustrative mountain artwork, not actual album artwork. <a href="#app-wallpaper-credit">Wallpaper credit &amp; licence</a>.</p>
+          <p className="app-music-note">Interactive appearance demo with original illustrative artwork and example data. Actual iOS screenshots are shown below.</p>
         </div>
-        <div className="app-music-preview">
-          <div className="app-music-screens">
-            <figure className="app-music-screen">
-              <AppDeviceFrame src={activeWorkoutScreen} alt="Actual Certain iPhone workout with a running timer and example music-reactive mountain artwork" width={1206} height={2622} loading="lazy" />
-              <figcaption>Workouts, with your mood.</figcaption>
-            </figure>
-            <figure className="app-music-screen">
-              <AppDeviceFrame src={nutritionScreen} alt="Actual Certain iPhone food diary with the same example music-reactive mountain artwork" width={1206} height={2622} loading="lazy" />
-              <figcaption>Nutrition, with personality.</figcaption>
-            </figure>
-          </div>
-        </div>
+        <MusicMoodDemo />
       </section>
 
       <section className="app-capabilities-section container" aria-labelledby="app-capabilities-title">
