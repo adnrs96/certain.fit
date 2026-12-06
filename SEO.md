@@ -118,6 +118,12 @@ indexing or a particular ranking.
 ## Images
 
 `public/social-preview.png` is the 1200 × 630 brand-sharing image.
+`public/favicon.svg`, `public/favicon.png` (512 × 512, also referenced by
+`Organization.logo` structured data), `public/apple-touch-icon.png` (180 × 180
+full-bleed opaque square for iOS masking), and `public/favicon.ico` (16/32/48
+native multi-resolution icon) carry the Certain Health espresso-and-ivory
+editorial `C` monogram with cache-busting `?v=certain-editorial` links in
+`index.html`.
 `src/assets/akshat-hero-seo.webp` is an optimized, uncropped copy of the approved
 founder portrait. Its dimensions remain 1086 × 1448. The homepage preloads this
 image at high priority; the original source photo remains unchanged.
