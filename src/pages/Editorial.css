@@ -313,7 +313,7 @@
   width: 100%;
   max-width: 420px;
   margin: 0;
-  padding: 8px 8px 0;
+  padding: 8px;
   border: 1px solid #fffdf8;
   background: #faf8f3;
   box-shadow: 0 16px 48px #211a1233;
@@ -321,7 +321,7 @@
 }
 
 .editorial-site .editorial-hero-portrait-before {
-  padding: 6px 6px 0;
+  padding: 6px;
 }
 
 .editorial-site .editorial-hero-portrait-after {
@@ -333,14 +333,6 @@
   width: 100%;
   height: auto;
   object-fit: contain;
-}
-
-.editorial-site .editorial-hero-portrait figcaption {
-  padding: 12px 4px;
-  color: var(--ink-secondary);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-align: center;
 }
 
 .editorial-site .editorial-story {
