@@ -36,7 +36,8 @@ const HomeStoryIntro = () => (
             <path d="M14 18C82 0 145 36 154 100M142 88l12 12 8-16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <figure className="editorial-hero-portrait editorial-hero-portrait-after">
-            <img src={akshatPortrait} alt="Akshat, founder of Certain, after his transformation" width="1086" height="1448" />
+            <img src={akshatPortrait} alt="Akshat, founder of Certain Health, after his transformation" width="1086" height="1448" />
+            <figcaption>Akshat, founder - Certain Health.</figcaption>
           </figure>
         </div>
       </div>

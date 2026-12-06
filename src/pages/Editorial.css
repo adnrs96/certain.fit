@@ -335,6 +335,16 @@
   object-fit: contain;
 }
 
+.editorial-site .editorial-hero-portrait-after figcaption {
+  padding: 12px 4px 4px;
+  color: var(--ink-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .editorial-site .editorial-story {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
