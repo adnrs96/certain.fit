@@ -21,7 +21,7 @@ const programmes: {
     background: nutritionBackground,
     eyebrow: "Our flagship Personal Nutrition Programme",
     focus: "What you eat literally changes your body and mind",
-    description: "There is no single perfect diet which works for everyone. We will design the right fuel for your body around your limitations and life.",
+    description: "'One size fits all' simply doesn't work in nutrition. We will design the right fuel for your body around your limitations and life.",
     features: [
       { id: "energy", content: <><strong>More energy</strong> to take on life&apos;s bigger challenges</> },
       { id: "gut", content: <><strong>A happier gut</strong> and more comfortable digestion</> },
