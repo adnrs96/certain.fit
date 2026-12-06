@@ -418,12 +418,15 @@ p {
 }
 
 .brand-sub {
-  margin-top: 2px;
-  padding-left: 3px;
+  align-self: center;
+  margin-top: 4px;
   color: var(--cerulean);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.42em;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .brand.light {

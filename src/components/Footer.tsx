@@ -6,9 +6,9 @@ const Footer = () => (
   <footer className="site-footer">
     <div className="container footer-grid">
       <div className="footer-brand">
-        <Link className="brand light" to="/" aria-label="CERTAIN Fitness, home">
+        <Link className="brand light" to="/" aria-label="CERTAIN Health, home">
           <span className="brand-script">Certain</span>
-          <span className="brand-sub">FITNESS</span>
+          <span className="brand-sub">HEALTH</span>
         </Link>
         <p>Someone in your corner, throughout your transformation.</p>
       </div>

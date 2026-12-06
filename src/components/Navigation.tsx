@@ -12,9 +12,9 @@ const Navigation = () => (
       Our Remote Coaching positions are filling up fast.
     </div>
     <div className="container header-inner">
-      <Link className="brand" to="/" aria-label="CERTAIN Fitness, home">
+      <Link className="brand" to="/" aria-label="CERTAIN Health, home">
         <span className="brand-script">Certain</span>
-        <span className="brand-sub">FITNESS</span>
+        <span className="brand-sub">HEALTH</span>
       </Link>
       <nav className="main-nav" aria-label="Main">
         <ul>
