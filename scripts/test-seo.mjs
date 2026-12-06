@@ -1,0 +1,73 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { getPageSeo, renderSeoHead, seoPages, siteOrigin } from "../dist-ssr/entry-server.js";
+
+test("public pages have distinct crawlable HTML and self-canonical metadata", async () => {
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const page of seoPages) {
+    const html = await readFile(new URL(`../dist/${page.path === "/" ? "index" : page.path.slice(1)}.html`, import.meta.url), "utf8");
+    assert.equal((html.match(/<title>/g) || []).length, 1);
+    assert.equal((html.match(/name="description"/g) || []).length, 1);
+    assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
+    assert.ok(html.includes(`href="${siteOrigin}${page.path}"`));
+    assert.ok(html.includes('content="index, follow, max-image-preview:large"'));
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, page.path);
+    assert.ok(!html.includes('<div id="root"></div>'));
+    assert.ok(!html.includes("twitter:site"), "Do not claim an unverified social account");
+    const data = JSON.parse(html.match(/<script id="seo-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.ok(data["@graph"].some(node => node["@type"] === "Organization"));
+    assert.ok(data["@graph"].some(node => node["@type"] === "WebSite"));
+    assert.ok(!JSON.stringify(data).includes("AggregateRating"), "Do not invent ratings");
+    titles.add(page.title);
+    descriptions.add(page.description);
+  }
+  assert.equal(titles.size, seoPages.length);
+  assert.equal(descriptions.size, seoPages.length);
+});
+
+test("client app, unknown pages and 404 HTML do not inherit homepage indexing", async () => {
+  for (const path of ["/app", "/app/nutrition", "/missing-page"]) {
+    const page = getPageSeo(path);
+    assert.equal(page.canonical, undefined);
+    const head = renderSeoHead(page);
+    assert.ok(head.includes('name="robots" content="noindex, follow"'));
+    assert.ok(!head.includes('rel="canonical"'));
+    assert.ok(!head.includes("seo-structured-data"));
+  }
+  for (const file of ["app", "404"]) {
+    const html = await readFile(new URL(`../dist/${file}.html`, import.meta.url), "utf8");
+    assert.ok(html.includes('content="noindex, follow"'));
+    assert.ok(!html.includes('rel="canonical"'));
+  }
+});
+
+test("the sitemap contains only the canonical public routes and is advertised in robots", async () => {
+  const sitemap = await readFile(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(urls, seoPages.map(page => siteOrigin + page.path));
+  assert.equal(new Set(urls).size, seoPages.length);
+  assert.ok(!sitemap.includes("<lastmod>"), "Do not claim every page changed on each build");
+  const robots = await readFile(new URL("../dist/robots.txt", import.meta.url), "utf8");
+  assert.ok(robots.includes(`Sitemap: ${siteOrigin}/sitemap.xml`));
+  assert.ok(!robots.includes("Disallow"), "Allow crawlers to read the client app's noindex");
+});
+
+test("social previews are correctly sized and the homepage preloads its actual hero image", async () => {
+  const image = await readFile(new URL("../dist/social-preview.png", import.meta.url));
+  assert.equal(image.subarray(1, 4).toString(), "PNG");
+  assert.equal(image.readUInt32BE(16), 1200);
+  assert.equal(image.readUInt32BE(20), 630);
+  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+  const preload = html.match(/id="seo-hero-preload"[^>]+href="([^"]+)"/)[1];
+  assert.ok(html.includes(`src="${preload}"`));
+  assert.ok(html.includes('fetchpriority="high"'));
+  assert.ok(html.includes("akshat-hero-seo"));
+});
+
+test("trailing slashes resolve to the same canonical and head values are HTML-escaped", () => {
+  assert.equal(getPageSeo("/coach/").canonical, `${siteOrigin}/coach`);
+  const head = renderSeoHead({ ...getPageSeo("/"), title: 'Nutrition & "Fitness" <Coaching>' });
+  assert.ok(head.includes("Nutrition &amp; &quot;Fitness&quot; &lt;Coaching&gt;"));
+});

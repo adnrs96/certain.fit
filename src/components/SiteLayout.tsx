@@ -5,10 +5,12 @@ import Footer from "@/components/Footer";
 import MobileCTA from "@/components/MobileCTA";
 import { initializeWebsite } from "@/lib/website";
 import { initializeEstimator } from "@/lib/estimator";
-import { certainAppPath, legacySectionRoutes, sitePages } from "@/lib/site-pages";
+import { certainAppPath, legacySectionRoutes } from "@/lib/site-pages";
 import "@/App.css";
 import "@/components/estimator.css";
 import "@/pages/Editorial.css";
+
+const useScrollLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const SiteLayout = () => {
   const root = useRef<HTMLDivElement>(null);
@@ -20,17 +22,13 @@ const SiteLayout = () => {
   const isHome = location.pathname === "/";
   const isAppShowcase = pathname === certainAppPath;
   const isShowcase = isHome || isAppShowcase;
-  const pageTitle =
-    pathname === "/start-journey"
-      ? "Work with Akshat"
-      : sitePages.find((page) => page.path === pathname)?.title;
 
   useEffect(() => {
     const target = isHome && legacySectionRoutes[location.hash];
     if (target) navigate(target + location.hash, { replace: true });
   }, [isHome, location.hash, navigate]);
 
-  useLayoutEffect(() => {
+  useScrollLayoutEffect(() => {
     const target =
       location.hash && document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView({ block: "start" });
@@ -52,12 +50,6 @@ const SiteLayout = () => {
       cleanupEstimator();
     };
   }, [location.pathname, navigate]);
-
-  useEffect(() => {
-    document.title = pageTitle
-      ? `${pageTitle} | CERTAIN`
-      : "CERTAIN | Personalised weight-loss coaching";
-  }, [pageTitle]);
 
   return (
     <div ref={root} className={isAppShowcase

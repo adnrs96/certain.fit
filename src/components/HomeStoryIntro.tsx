@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import ExpertiseSummary from "@/components/ExpertiseSummary";
 import ConversationLink from "@/components/ConversationLink";
-import akshatPortrait from "@/assets/akshat-hero-colour-corrected.webp";
+import akshatPortrait from "@/assets/akshat-hero-seo.webp";
 import akshatBefore from "@/assets/akshat-then.jpg";
 import runningBackdrop from "@/assets/hero-running-background.webp";
 

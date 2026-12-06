@@ -72,7 +72,7 @@ function NutritionExample() {
 
 export default function MusicMoodDemo() {
   const [moodIndex, setMoodIndex] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -123,7 +123,7 @@ export default function MusicMoodDemo() {
     window.addEventListener("resize", schedule);
     media.addEventListener("change", onPreferenceChange);
     document.fonts.ready.then(schedule);
-    schedule();
+    onPreferenceChange();
 
     return () => {
       active = false;

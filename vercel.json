@@ -1,3 +1,12 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "routes": [
+    { "src": "^/index\\.html$", "status": 308, "headers": { "Location": "/" } },
+    { "src": "^/(certain-app|coach|how-it-works|journal|timeline|programme|start-journey|faq|app)\\.html$", "status": 308, "headers": { "Location": "/$1" } },
+    { "src": "^/life-happens/?$", "status": 308, "headers": { "Location": "/programme" } },
+    { "src": "^/(certain-app|coach|how-it-works|journal|timeline|programme|start-journey|faq)/$", "status": 308, "headers": { "Location": "/$1" } },
+    { "src": "^/(certain-app|coach|how-it-works|journal|timeline|programme|start-journey|faq)$", "dest": "/$1.html" },
+    { "src": "^/app(?:/.*)?$", "dest": "/app.html", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "handle": "filesystem" },
+    { "src": "/.*", "dest": "/404.html", "status": 404 }
+  ]
 }

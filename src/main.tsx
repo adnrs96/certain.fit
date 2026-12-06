@@ -1,5 +1,8 @@
 import "./index.css";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App.tsx";
+import { getPageSeo } from "./lib/seo";
 
-createRoot(document.getElementById("root")!).render(<App />);
+const root = document.getElementById("root")!;
+if (root.hasChildNodes() && getPageSeo(window.location.pathname).canonical) hydrateRoot(root, <App />);
+else createRoot(root).render(<App />);

@@ -16,42 +16,44 @@ import Programme from "./pages/Programme";
 import Journey from "./pages/Journey";
 import FAQ from "./pages/FAQ";
 import { certainAppPath } from "./lib/site-pages";
+import SeoHead from "./components/SeoHead";
 
 const queryClient = new QueryClient();
 const ClientApp = lazy(() => import("./client-app/ClientApp"));
 
-const App = () => (
+export const AppContent = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/app/*"
-            element={
-              <Suspense fallback={<p role="status">Loading the client app...</p>}>
-                <ClientApp />
-              </Suspense>
-            }
-          />
-          <Route element={<SiteLayout />}>
-            <Route path="/" element={<Index />} />
-            <Route path={certainAppPath} element={<CertainApp />} />
-            <Route path="/coach" element={<Coach />} />
-            <Route path="/how-it-works" element={<HowItWorks />} />
-            <Route path="/journal" element={<Journal />} />
-            <Route path="/life-happens" element={<Navigate to="/programme" replace />} />
-            <Route path="/timeline" element={<Timeline />} />
-            <Route path="/programme" element={<Programme />} />
-            <Route path="/start-journey" element={<Journey />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <SeoHead />
+      <Routes>
+        <Route
+          path="/app/*"
+          element={
+            <Suspense fallback={<p role="status">Loading the client app...</p>}>
+              <ClientApp />
+            </Suspense>
+          }
+        />
+        <Route element={<SiteLayout />}>
+          <Route path="/" element={<Index />} />
+          <Route path={certainAppPath} element={<CertainApp />} />
+          <Route path="/coach" element={<Coach />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/journal" element={<Journal />} />
+          <Route path="/life-happens" element={<Navigate to="/programme" replace />} />
+          <Route path="/timeline" element={<Timeline />} />
+          <Route path="/programme" element={<Programme />} />
+          <Route path="/start-journey" element={<Journey />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
     </TooltipProvider>
   </QueryClientProvider>
 );
+
+const App = () => <BrowserRouter><AppContent /></BrowserRouter>;
 
 export default App;

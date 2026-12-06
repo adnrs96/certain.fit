@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "test:seo": "node --test scripts/test-seo.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "test:estimator": "node --test scripts/test-estimator.cjs",
