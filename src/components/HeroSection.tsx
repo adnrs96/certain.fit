@@ -4,7 +4,7 @@ import ConversationLink from "@/components/ConversationLink";
 import nutritionBackground from "@/assets/certain-nutrition-background.webp";
 import certain360Background from "@/assets/certain-360-background.webp";
 
-type ProgrammeFeature = string | { id: string; content: ReactNode };
+type ProgrammeFeature = { id: string; content: ReactNode };
 
 const programmes: {
   name: string;
@@ -23,12 +23,12 @@ const programmes: {
     focus: "What you eat literally changes your body.",
     description: "Personalised nutrition coaching that fits your food preferences, your routine and your real life.",
     features: [
-      "More energy to take on life's bigger challenges",
-      "A happier gut and more comfortable digestion",
-      "Deeper sleep and refreshing mornings",
-      "Freedom from constant cravings and emotional eating",
-      "A healthier body without restrictive dieting",
-      "Better mood, focus and everyday mental clarity",
+      { id: "energy", content: <><strong>More energy</strong> to take on life&apos;s bigger challenges</> },
+      { id: "gut", content: <><strong>A happier gut</strong> and more comfortable digestion</> },
+      { id: "sleep", content: <><strong>Deeper sleep</strong> and refreshing mornings</> },
+      { id: "cravings", content: <><strong>Freedom from constant cravings</strong> and emotional eating</> },
+      { id: "body", content: <><strong>A healthier body</strong> without restrictive dieting</> },
+      { id: "clarity", content: <><strong>Better mood, focus</strong> and everyday mental clarity</> },
     ],
   },
   {
@@ -43,15 +43,15 @@ const programmes: {
         id: "everything-in-certain-nutrition",
         content: (
           <>
-            Everything in <span className="programme-name">Certain Nutrition<sup className="feature-tm">TM</sup></span>, plus
+            Everything in <strong className="programme-name">Certain Nutrition<sup className="feature-tm">TM</sup></strong>, plus
           </>
         ),
       },
-      "Feel stronger, fitter and more confident in your body",
-      "Build lean muscle and develop a stronger physique",
-      "Improve strength and everyday physical performance",
-      "Increase stamina and exercise capacity",
-      "Improve posture, mobility and movement quality",
+      { id: "confidence", content: <><strong>Feel stronger, fitter and more confident</strong> in your body</> },
+      { id: "muscle", content: <><strong>Build lean muscle</strong> and develop a stronger physique</> },
+      { id: "strength", content: <><strong>Improve strength</strong> and everyday physical performance</> },
+      { id: "stamina", content: <><strong>Increase stamina</strong> and exercise capacity</> },
+      { id: "mobility", content: <><strong>Improve posture, mobility</strong> and movement quality</> },
     ],
   },
 ];
@@ -72,13 +72,9 @@ const HeroSection = () => (
             <p className="showcase-programme-description">{description}</p>
             <h3>What you get with this plan</h3>
             <ul className="showcase-programme-features">
-              {features.map(feature => {
-                const key = typeof feature === "string" ? feature : feature.id;
-                const content = typeof feature === "string" ? feature : feature.content;
-                return (
-                  <li key={key}><Check aria-hidden="true" size={16} /><span>{content}</span></li>
-                );
-              })}
+              {features.map(({ id: featureId, content }) => (
+                <li key={featureId}><Check aria-hidden="true" size={16} /><span>{content}</span></li>
+              ))}
             </ul>
             <ConversationLink className="showcase-primary" label={`Talk about ${name}`} />
           </div>

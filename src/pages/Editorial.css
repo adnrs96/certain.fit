@@ -573,6 +573,11 @@
   color: var(--cerulean);
 }
 
+.editorial-site .showcase-programme-features strong {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
 .editorial-site .showcase-programme-features .feature-tm {
   margin-left: 0.14em;
   font-size: 0.58em;
