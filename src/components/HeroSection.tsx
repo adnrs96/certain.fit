@@ -19,7 +19,7 @@ const programmes: {
     name: "Nutrition",
     id: "certain-nutrition",
     background: nutritionBackground,
-    eyebrow: "Our flagship Nutrition Program",
+    eyebrow: "Our flagship Personal Nutrition Programme",
     focus: "What you eat literally changes your body and mind",
     description: "There is no single perfect diet. We will design the right fuel for your body around your limitations and life.",
     features: [
