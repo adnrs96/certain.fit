@@ -161,6 +161,39 @@
   gap: clamp(24px, 6vw, 84px);
 }
 .showcase-system-aside { display: grid; gap: 14px; min-width: 0; }
+.showcase-programme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.showcase-programme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--show-stroke);
+  border-radius: 17px;
+  background: var(--show-card);
+}
+.showcase-programme-card h3 {
+  margin: 24px 0 12px;
+  color: var(--show-text);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.showcase-programme-card h3 span { color: var(--show-orange); }
+.showcase-programme-focus { margin: 0 0 14px; color: var(--show-text); font-weight: 700; line-height: 1.5; }
+.showcase-programme-description { margin: 0; color: var(--show-muted); font-size: 0.94rem; line-height: 1.65; }
+.showcase-programme-features { display: grid; gap: 14px; margin: 24px 0 30px; padding: 0; list-style: none; }
+.showcase-programme-features li { display: flex; align-items: flex-start; gap: 10px; color: var(--show-muted); font-size: 0.9rem; line-height: 1.55; }
+.showcase-programme-features svg { flex: none; margin-top: 3px; color: var(--show-orange); }
+.showcase-programme-card .showcase-primary { margin-top: auto; }
+.showcase-programme-support { margin-top: clamp(36px, 5vw, 64px); }
+.showcase-programme-support .showcase-copy h3 { margin: 0; color: var(--show-text); font-size: clamp(1.5rem, 2.5vw, 2rem); letter-spacing: -0.04em; line-height: 1.2; }
+.showcase-programme-support .showcase-copy > .showcase-programme-note { margin: 16px 0 0; color: var(--show-muted); font-size: 0.8rem; line-height: 1.6; }
 .showcase-system-preview { margin: 0; }
 .showcase-system-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .showcase-system-links .showcase-card { display: flex; flex-direction: column; min-height: 128px; }
@@ -293,6 +326,7 @@
 }
 
 @media (max-width: 680px) {
+  .showcase-programme-grid { grid-template-columns: minmax(0, 1fr); }
   .showcase .showcase-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 44px 40px; }
   .showcase-copy h1 { font-size: clamp(3rem, 11vw, 4.1rem); }
   .showcase-system { grid-template-columns: minmax(0, 1fr); }
