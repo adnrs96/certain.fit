@@ -8,7 +8,7 @@ const programmes = [
     name: "Nutrition",
     id: "certain-nutrition",
     background: nutritionBackground,
-    eyebrow: "Nutrition, for real life",
+    eyebrow: "Our flagship Nutrition Program",
     focus: "What you eat literally changes your body.",
     description: "Personalised nutrition coaching that fits your food preferences, your routine and your real life.",
     features: [
@@ -23,7 +23,7 @@ const programmes = [
     name: "360",
     id: "certain-360",
     background: certain360Background,
-    eyebrow: "Your whole lifestyle, connected",
+    eyebrow: "Holistic Nutrition, Movement & Recovering",
     focus: "Bring your whole lifestyle together",
     description: "Nutrition, movement, sleep and stress management, connected in one personalised plan.",
     features: [
@@ -43,7 +43,9 @@ const HeroSection = () => (
         <div className="container showcase-programme-container">
           <div className="showcase-programme-content">
             <p className="showcase-eyebrow">{eyebrow}</p>
-            <h2 id={`${id}-title`}>Certain <span>{name}</span></h2>
+            <h2 id={`${id}-title`}>
+              Certain <span className="programme-name">{name}<sup className="programme-tm">TM</sup></span>
+            </h2>
             <p className="showcase-programme-focus">{focus}</p>
             <p className="showcase-programme-description">{description}</p>
             <h3>What you get with this plan</h3>

@@ -361,7 +361,7 @@
 }
 
 .editorial-site .editorial-story .showcase-body {
-  margin-block: 14px 18px;
+  margin-block: 14px 0;
 }
 
 .editorial-site .editorial-story .showcase-body p {
@@ -524,6 +524,23 @@
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.08;
+}
+
+.editorial-site .showcase-programme-content .programme-name {
+  white-space: nowrap;
+}
+
+.editorial-site .showcase-programme-content .programme-tm {
+  display: inline-block;
+  margin-left: 0.22em;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: clamp(10px, 0.2em, 13px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  vertical-align: top;
+  transform: translateY(0.32em);
 }
 
 .editorial-site .showcase-programme-content h3 {

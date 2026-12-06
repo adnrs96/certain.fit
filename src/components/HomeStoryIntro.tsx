@@ -47,14 +47,11 @@ const HomeStoryIntro = () => (
         <h2 id="lived-experience-title">Built on lived experience.</h2>
         <div className="showcase-body">
           <p>
-            At Certain Fitness, our mission is to help people reclaim their
-            health, physical capabilities, confidence and freedom through a
-            simple, curated system.
+            We help people restore their health, strengthen their physical
+            capabilities, and regain confidence and independence through
+            guidance grounded in science and informed by evidence.
           </p>
         </div>
-        <Link className="showcase-secondary" to="/coach#qualifications">
-          My story &amp; qualifications <ArrowRight aria-hidden="true" size={16} />
-        </Link>
       </div>
       <ExpertiseSummary />
     </div>
