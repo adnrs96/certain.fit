@@ -573,6 +573,15 @@
   color: var(--cerulean);
 }
 
+.editorial-site .showcase-programme-features .feature-tm {
+  margin-left: 0.14em;
+  font-size: 0.58em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 0;
+  vertical-align: super;
+}
+
 .editorial-site .showcase-programme-legacy-anchor {
   position: absolute;
   top: 0;

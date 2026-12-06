@@ -1,9 +1,20 @@
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import ConversationLink from "@/components/ConversationLink";
 import nutritionBackground from "@/assets/certain-nutrition-background.webp";
 import certain360Background from "@/assets/certain-360-background.webp";
 
-const programmes = [
+type ProgrammeFeature = string | { id: string; content: ReactNode };
+
+const programmes: {
+  name: string;
+  id: string;
+  background: string;
+  eyebrow: string;
+  focus: string;
+  description: string;
+  features: ProgrammeFeature[];
+}[] = [
   {
     name: "Nutrition",
     id: "certain-nutrition",
@@ -12,11 +23,12 @@ const programmes = [
     focus: "What you eat literally changes your body.",
     description: "Personalised nutrition coaching that fits your food preferences, your routine and your real life.",
     features: [
-      "Nourishment for your work, relationships and everyday life",
-      "Food choices that support normal immune function",
-      "Fibre-rich meals that support digestion and regularity",
-      "Balanced, satisfying meals and practical portions",
-      "Habits that fit your routine and foods you enjoy",
+      "More energy to take on life's bigger challenges",
+      "A happier gut and more comfortable digestion",
+      "Deeper sleep and refreshing mornings",
+      "Freedom from constant cravings and emotional eating",
+      "A healthier body without restrictive dieting",
+      "Better mood, focus and everyday mental clarity",
     ],
   },
   {
@@ -27,9 +39,19 @@ const programmes = [
     focus: "Bring your whole lifestyle together",
     description: "Nutrition, movement, sleep and stress management, connected in one personalised plan.",
     features: [
-      "Nutrition coaching alongside a movement plan",
-      "Sleep, stress and recovery support",
-      "Your Growth Journal, from My Story to My Future",
+      {
+        id: "everything-in-certain-nutrition",
+        content: (
+          <>
+            Everything in <span className="programme-name">Certain Nutrition<sup className="feature-tm">TM</sup></span>, plus
+          </>
+        ),
+      },
+      "Feel stronger, fitter and more confident in your body",
+      "Build lean muscle and develop a stronger physique",
+      "Improve strength and everyday physical performance",
+      "Increase stamina and exercise capacity",
+      "Improve posture, mobility and movement quality",
     ],
   },
 ];
@@ -50,9 +72,13 @@ const HeroSection = () => (
             <p className="showcase-programme-description">{description}</p>
             <h3>What you get with this plan</h3>
             <ul className="showcase-programme-features">
-              {features.map(feature => (
-                <li key={feature}><Check aria-hidden="true" size={16} /><span>{feature}</span></li>
-              ))}
+              {features.map(feature => {
+                const key = typeof feature === "string" ? feature : feature.id;
+                const content = typeof feature === "string" ? feature : feature.content;
+                return (
+                  <li key={key}><Check aria-hidden="true" size={16} /><span>{content}</span></li>
+                );
+              })}
             </ul>
             <ConversationLink className="showcase-primary" label={`Talk about ${name}`} />
           </div>
