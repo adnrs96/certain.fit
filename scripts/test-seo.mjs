@@ -45,10 +45,16 @@ test("client app, unknown pages and 404 HTML do not inherit homepage indexing", 
 
 test("the sitemap contains only the canonical public routes and is advertised in robots", async () => {
   const sitemap = await readFile(new URL("../dist/sitemap.xml", import.meta.url), "utf8");
+  const sitemapPages = await readFile(new URL("../dist/sitemap-pages.xml", import.meta.url), "utf8");
+  assert.equal(sitemapPages, sitemap, "Uncached fallback sitemap must match canonical sitemap.xml");
+  assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
   assert.deepEqual(urls, seoPages.map(page => siteOrigin + page.path));
   assert.equal(new Set(urls).size, seoPages.length);
   assert.ok(!sitemap.includes("<lastmod>"), "Do not claim every page changed on each build");
+  const vercelConfig = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+  const sitemapRoute = vercelConfig.routes.find(route => route.src?.includes("sitemap"));
+  assert.equal(sitemapRoute?.headers?.["Content-Type"], "application/xml; charset=utf-8");
   const robots = await readFile(new URL("../dist/robots.txt", import.meta.url), "utf8");
   assert.ok(robots.includes(`Sitemap: ${siteOrigin}/sitemap.xml`));
   assert.ok(!robots.includes("Disallow"), "Allow crawlers to read the client app's noindex");
