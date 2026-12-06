@@ -1,0 +1,16 @@
+{
+  "exampleMusicWallpaper": {
+    "title": "Mountain Ranges during Orange Sunset",
+    "photographer": "Rohit Gangwar",
+    "source": "https://www.pexels.com/photo/mountain-ranges-during-orange-sunset-904269/",
+    "download": "https://images.pexels.com/photos/904269/pexels-photo-904269.jpeg?auto=compress&cs=tinysrgb&w=1600",
+    "licence": "Pexels License",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "verifiedOn": "2026-12-06",
+    "usage": "Freely licensed illustrative artwork rendered through Certain's actual iOS Adaptive Appearance screenshot fixture. Not actual album artwork."
+  },
+  "exampleData": {
+    "nutrition": "Synthetic meals using nutrient values from the application's bundled food catalogue.",
+    "workouts": "Synthetic weights, reps and completed sets entered in an isolated iOS workout store."
+  }
+}

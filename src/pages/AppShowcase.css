@@ -153,6 +153,69 @@
   text-align: center;
 }
 
+.app-capabilities-section {
+  padding-block: 64px 72px;
+  border-top: 1px solid var(--show-stroke);
+}
+
+.app-capabilities-intro {
+  max-width: 650px;
+}
+
+.app-showcase-site .app-capabilities-intro h2 {
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 3.5vw, 48px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.app-capabilities-intro h2 em {
+  color: var(--show-orange);
+  font-style: normal;
+}
+
+.app-capabilities-intro > p:last-child {
+  margin: 0;
+  color: var(--show-muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.app-capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 48px;
+  margin-top: 40px;
+}
+
+.app-capability svg {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--show-orange);
+}
+
+.app-capability h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.app-capability p {
+  margin: 0;
+  color: var(--show-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.app-capabilities-note {
+  margin: 32px 0 0;
+  color: var(--show-muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
 .app-showcase-site .app-screen-section {
   padding-block: 88px 104px;
 }
@@ -250,6 +313,23 @@
   line-height: 1.75;
 }
 
+.app-screen-credit {
+  margin: 10px 0 0;
+  color: var(--show-muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.app-screen-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-screen-credit a:hover {
+  color: var(--show-orange);
+}
+
 .app-showcase-site .site-footer {
   border-color: var(--show-stroke);
   background: #10100f;
@@ -268,6 +348,7 @@
   .app-showcase-site { --header-h: 72px; }
   .app-showcase-site .container { padding-inline: 32px; }
   .app-screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
+  .app-capabilities-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 }
 
 @media (max-width: 680px) {
@@ -280,8 +361,10 @@
   .app-screenshot-stack { grid-template-columns: minmax(0, 1fr); width: min(100%, 300px); justify-self: center; }
   .app-hero-screen-secondary { display: none; }
   .app-showcase-site .app-screen-section { padding-block: 64px; }
+  .app-capabilities-section { padding-block: 48px; }
 }
 
 @media (max-width: 560px) {
   .app-screen-grid { grid-template-columns: minmax(0, 1fr); max-width: 340px; margin-inline: auto; gap: 44px; }
+  .app-capabilities-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
