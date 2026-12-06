@@ -1,0 +1,13 @@
+{
+  "nutrition": {
+    "sourceFile": "pexels-don-marcus-cafe-1346066855-25639528.jpg",
+    "source": "User-provided photograph",
+    "usage": "Certain Nutrition section background"
+  },
+  "360": {
+    "sourceFile": "pexels-dogu-tuncer-339534179-16996376.jpg",
+    "source": "User-provided photograph",
+    "usage": "Certain 360 section background"
+  },
+  "processing": "Resized and converted to WebP without cropping the source images."
+}

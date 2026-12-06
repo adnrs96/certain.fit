@@ -364,42 +364,116 @@
 }
 
 .editorial-site .showcase-programmes {
-  background: #ffffff;
+  padding: 0;
+  background: var(--paper);
 }
 
-.editorial-site .showcase-programme-grid {
-  gap: 32px;
+.editorial-site .showcase-programme-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f3eadf;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.editorial-site .showcase-programme-card {
+.editorial-site .showcase-programme-background {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.editorial-site .showcase-programme-panel::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(90deg, transparent 30%, #f3eadf 78%);
+  content: "";
+  pointer-events: none;
+}
+
+.editorial-site .showcase-programme-panel-360 {
+  background: #e9e8e3;
+}
+
+.editorial-site .showcase-programme-panel-360 .showcase-programme-background {
+  inset: 0 0 0 auto;
+}
+
+.editorial-site .showcase-programme-panel-360::after {
+  background: linear-gradient(90deg, #e9e8e3 22%, transparent 70%);
+}
+
+.editorial-site .showcase-programme-container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 800px;
+  padding-block: 72px;
+}
+
+.editorial-site .showcase-programme-panel-360 .showcase-programme-container {
+  justify-content: flex-start;
+}
+
+.editorial-site .showcase-programme-content {
+  width: 100%;
+  max-width: 560px;
   padding: clamp(28px, 3vw, 44px);
-  border-color: var(--border-subtle);
-  border-radius: 0;
-  background: var(--bg-canvas);
+  border: 1px solid #fffdf8;
+  background: #faf8f3f5;
 }
 
-.editorial-site .showcase-programme-card h3 {
-  margin-top: 28px;
-  font-family: var(--font-serif);
-  font-size: clamp(34px, 3.3vw, 46px);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-
-.editorial-site .showcase-programme-card h3 span {
+.editorial-site .showcase-programme-content h2 {
+  margin: 0;
   color: var(--ink-primary);
+  font-family: var(--font-serif);
+  font-size: clamp(42px, 4.5vw, 64px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.editorial-site .showcase-programme-content h3 {
+  margin: 28px 0 0;
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
 }
 
 .editorial-site .showcase-programme-focus {
+  margin: 24px 0 16px;
   color: var(--ink-primary);
-  font-size: 14px;
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 .editorial-site .showcase-programme-description,
 .editorial-site .showcase-programme-features li {
-  font-size: 15px;
+  color: var(--ink-secondary);
+  font-size: 16px;
   line-height: 1.7;
+}
+
+.editorial-site .showcase-programme-features svg {
+  color: var(--cerulean);
+}
+
+.editorial-site .showcase-programme-legacy-anchor {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
 .editorial-site .showcase-programme-support {
@@ -726,6 +800,15 @@
   .editorial-site .container { padding-inline: 32px; }
   .editorial-site .editorial-hero-grid { gap: 40px; }
   .editorial-site .editorial-hero-grid h1 { font-size: 58px; }
+  .editorial-site .showcase-programme-background { width: 100%; height: 460px; }
+  .editorial-site .showcase-programme-panel::after { background: linear-gradient(180deg, transparent 180px, #f3eadf 460px); }
+  .editorial-site .showcase-programme-panel-360::after { background: linear-gradient(180deg, transparent 180px, #e9e8e3 460px); }
+  .editorial-site .showcase-programme-container,
+  .editorial-site .showcase-programme-panel-360 .showcase-programme-container {
+    justify-content: center;
+    min-height: 0;
+    padding-block: clamp(220px, 34vh, 300px) 48px;
+  }
 }
 
 @media (max-width: 680px) {
@@ -744,9 +827,8 @@
   .editorial-site .editorial-hero-grid .showcase-body p { font-size: 16px; }
   .editorial-site .editorial-hero-portrait { max-width: 440px; justify-self: center; }
   .editorial-site .editorial-story { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 56px 64px; }
-  .editorial-site .showcase-programme-grid { gap: 24px; }
   .editorial-site .showcase-programme-support { margin-top: 56px; }
-  .editorial-site .showcase-programme-card { padding: 28px; }
+  .editorial-site .showcase-programme-content { padding: 24px; }
   .editorial-site .showcase-closing-card { text-align: left; }
   .editorial-site .showcase-closing-card .showcase-actions { justify-content: flex-start; }
   .editorial-site .founder-letter { margin-block: 24px 48px; }

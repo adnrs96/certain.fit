@@ -1,21 +1,29 @@
-import { Check, Dumbbell, Utensils } from "lucide-react";
+import { Check } from "lucide-react";
 import ConversationLink from "@/components/ConversationLink";
+import nutritionBackground from "@/assets/certain-nutrition-background.webp";
+import certain360Background from "@/assets/certain-360-background.webp";
 
 const programmes = [
   {
     name: "Nutrition",
-    icon: Utensils,
-    focus: "Build a better relationship with food",
+    id: "certain-nutrition",
+    background: nutritionBackground,
+    eyebrow: "Nutrition, for real life",
+    focus: "What you eat literally changes your body.",
     description: "Personalised nutrition coaching that fits your food preferences, your routine and your real life.",
     features: [
-      "A food plan built around your real week",
-      "Practical food choices, without an all-or-nothing mindset",
-      "Nutrition habits you can keep for the long term",
+      "Nourishment for your work, relationships and everyday life",
+      "Food choices that support normal immune function",
+      "Fibre-rich meals that support digestion and regularity",
+      "Balanced, satisfying meals and practical portions",
+      "Habits that fit your routine and foods you enjoy",
     ],
   },
   {
-    name: "Transform",
-    icon: Dumbbell,
+    name: "360",
+    id: "certain-360",
+    background: certain360Background,
+    eyebrow: "Your whole lifestyle, connected",
     focus: "Bring your whole lifestyle together",
     description: "Nutrition, movement, sleep and stress management, connected in one personalised plan.",
     features: [
@@ -27,27 +35,28 @@ const programmes = [
 ];
 
 const HeroSection = () => (
-  <section className="showcase-section showcase-programmes" id="programme-introduction" aria-labelledby="home-programmes-title">
-    <div className="container">
-      <p className="showcase-eyebrow">Two ways to work together</p>
-      <h2 id="home-programmes-title">Choose your programme</h2>
-      <div className="showcase-programme-grid">
-        {programmes.map(({ name, icon: Icon, focus, description, features }) => (
-          <article className="showcase-programme-card" id={`certain-${name.toLowerCase()}`} key={name} aria-labelledby={`programme-${name.toLowerCase()}-title`}>
-            <Icon className="showcase-card-icon" aria-hidden="true" size={28} />
-            <h3 id={`programme-${name.toLowerCase()}-title`}>Certain <span>{name}</span></h3>
+  <section className="showcase-programmes" id="programme-introduction" aria-label="Coaching programmes">
+    {programmes.map(({ name, id, background, eyebrow, focus, description, features }) => (
+      <section className={`showcase-programme-panel showcase-programme-panel-${name.toLowerCase()}`} id={id} key={id} aria-labelledby={`${id}-title`}>
+        {name === "360" && <span className="showcase-programme-legacy-anchor" id="certain-transform" aria-hidden="true" />}
+        <img className="showcase-programme-background" src={background} alt="" aria-hidden="true" loading="lazy" decoding="async" width="1600" height={name === "360" ? "2400" : "2133"} />
+        <div className="container showcase-programme-container">
+          <div className="showcase-programme-content">
+            <p className="showcase-eyebrow">{eyebrow}</p>
+            <h2 id={`${id}-title`}>Certain <span>{name}</span></h2>
             <p className="showcase-programme-focus">{focus}</p>
             <p className="showcase-programme-description">{description}</p>
+            <h3>What you get with this plan</h3>
             <ul className="showcase-programme-features">
               {features.map(feature => (
                 <li key={feature}><Check aria-hidden="true" size={16} /><span>{feature}</span></li>
               ))}
             </ul>
             <ConversationLink className="showcase-primary" label={`Talk about ${name}`} />
-          </article>
-        ))}
-      </div>
-    </div>
+          </div>
+        </div>
+      </section>
+    ))}
   </section>
 );
 
