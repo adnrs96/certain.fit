@@ -94,8 +94,7 @@ export default function MusicMoodDemo() {
       const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
       const progress = media.matches ? 0 : Math.min(1, Math.max(0, (top - stage.getBoundingClientRect().top) / Math.max(1, distance)));
       const entrance = Math.min(1, progress / 0.18);
-      const exit = Math.min(1, Math.max(0, (1 - progress) / 0.18));
-      const focus = media.matches ? 1 : Math.min(entrance, exit);
+      const focus = media.matches ? 1 : entrance;
       const easedFocus = focus * focus * (3 - 2 * focus);
       const fit = media.matches ? 1 : Math.min(1.18, (sticky.clientHeight - 48) / preview.offsetHeight, (sticky.clientWidth - 24) / preview.offsetWidth);
 
@@ -105,7 +104,7 @@ export default function MusicMoodDemo() {
       stage.style.setProperty("--music-focus", String(easedFocus));
       stage.style.setProperty("--music-photo-scale", String(1 + progress * 0.06));
       stage.dataset.progress = progress.toFixed(4);
-      stage.dataset.phase = progress < 0.18 ? "enter" : progress > 0.82 ? "exit" : "themes";
+      stage.dataset.phase = progress < 0.18 ? "enter" : "themes";
       const nextMood = progress < 0.4 ? 0 : progress < 0.66 ? 1 : 2;
       setMoodIndex(current => current === nextMood ? current : nextMood);
     };
