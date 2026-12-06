@@ -1,8 +1,40 @@
+.music-mood-stage {
+  --music-scale: 0.6;
+  --music-lift: 40px;
+  --music-tilt: -5deg;
+  --music-focus: 0;
+  --music-photo-scale: 1;
+  position: relative;
+  height: 340svh;
+}
+
+.music-mood-sticky {
+  position: sticky;
+  top: calc(var(--header-h) + 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100svh - var(--header-h) - 24px);
+  isolation: isolate;
+}
+
+.music-mood-sticky::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, var(--mood-glow), transparent 65%);
+  opacity: calc(0.3 + var(--music-focus) * 0.7);
+  content: "";
+}
+
 .app-music-preview.music-mood-demo {
-  padding: 24px;
-  border-color: var(--mood-accent);
-  background: radial-gradient(ellipse at top left, var(--mood-glow), transparent 70%), #171417;
-  transition: border-color 600ms ease;
+  width: 284px;
+  flex: none;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  transform: translateY(var(--music-lift)) scale(var(--music-scale)) rotate(var(--music-tilt));
+  will-change: transform;
 }
 
 .music-mood-sequence {
@@ -16,21 +48,6 @@
 
 .music-mood-sequence span[data-active="true"] {
   color: var(--mood-accent);
-}
-
-.music-mood-play {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 6px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--show-muted);
-  flex: none;
-  cursor: pointer;
 }
 
 .music-mood-phone {
@@ -73,7 +90,7 @@
   height: 100%;
   object-fit: cover;
   opacity: 0.8;
-  animation: music-mood-photo 10s ease-in-out infinite alternate;
+  transform: scale(var(--music-photo-scale));
 }
 
 .music-mood-background::after {
@@ -291,13 +308,8 @@
   text-align: center;
 }
 
-.music-mood-demo[data-playing="false"] .music-mood-background img {
-  animation-play-state: paused;
-}
-
-@keyframes music-mood-photo {
-  from { transform: scale(1); }
-  to { transform: scale(1.08); }
+.music-mood-footer > svg {
+  color: var(--mood-accent);
 }
 
 @keyframes music-mood-enter {
@@ -305,11 +317,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (max-width: 680px) {
-  .app-music-preview.music-mood-demo { padding: 16px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .music-mood-stage { height: auto; }
+  .music-mood-sticky { position: relative; top: auto; height: auto; padding-block: 24px; }
+  .app-music-preview.music-mood-demo { max-width: 100%; transform: none; will-change: auto; }
+  .music-mood-screen .music-mood-background img { transform: none; }
   .music-mood-demo *,
   .music-mood-screen .music-mood-background img,
   .app-music-preview.music-mood-demo {

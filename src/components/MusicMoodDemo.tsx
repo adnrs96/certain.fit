@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Check, Dumbbell, Music2, Pause, Play, Utensils } from "lucide-react";
+import { ArrowDown, Check, Dumbbell, Music2, Utensils } from "lucide-react";
 import AppDeviceFrame from "@/components/AppDeviceFrame";
 import discoPhoto from "@/assets/music-moods/disco.webp";
 import metalPhoto from "@/assets/music-moods/metal.webp";
@@ -71,81 +71,110 @@ function NutritionExample() {
 }
 
 export default function MusicMoodDemo() {
-  const [demo, setDemo] = useState({ moodIndex: 0, view: moods[0].view });
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [visible, setVisible] = useState(false);
-  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
-  const demoRef = useRef<HTMLDivElement>(null);
-  const mood = moods[demo.moodIndex];
-  const running = playing && visible && pageVisible;
+  const [moodIndex, setMoodIndex] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const mood = moods[moodIndex];
   const palette: Palette = { "--mood-accent": mood.accent, "--mood-glow": mood.glow };
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.2 });
-    if (demoRef.current) observer.observe(demoRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
+    const stage = stageRef.current;
+    const sticky = stickyRef.current;
+    const preview = previewRef.current;
+    if (!stage || !sticky || !preview) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onPreferenceChange = () => { if (media.matches) setPlaying(false); };
-    const onVisibilityChange = () => setPageVisible(!document.hidden);
+    let frame = 0;
+    let active = true;
+
+    const update = () => {
+      frame = 0;
+      const distance = stage.offsetHeight - sticky.offsetHeight;
+      const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
+      const progress = media.matches ? 0 : Math.min(1, Math.max(0, (top - stage.getBoundingClientRect().top) / Math.max(1, distance)));
+      const entrance = Math.min(1, progress / 0.18);
+      const exit = Math.min(1, Math.max(0, (1 - progress) / 0.18));
+      const focus = media.matches ? 1 : Math.min(entrance, exit);
+      const easedFocus = focus * focus * (3 - 2 * focus);
+      const fit = media.matches ? 1 : Math.min(1.18, (sticky.clientHeight - 48) / preview.offsetHeight, (sticky.clientWidth - 24) / preview.offsetWidth);
+
+      stage.style.setProperty("--music-scale", String(fit * (0.6 + 0.4 * easedFocus)));
+      stage.style.setProperty("--music-lift", `${(1 - easedFocus) * 40}px`);
+      stage.style.setProperty("--music-tilt", `${(1 - easedFocus) * -5}deg`);
+      stage.style.setProperty("--music-focus", String(easedFocus));
+      stage.style.setProperty("--music-photo-scale", String(1 + progress * 0.06));
+      stage.dataset.progress = progress.toFixed(4);
+      stage.dataset.phase = progress < 0.18 ? "enter" : progress > 0.82 ? "exit" : "themes";
+      const nextMood = progress < 0.4 ? 0 : progress < 0.66 ? 1 : 2;
+      setMoodIndex(current => current === nextMood ? current : nextMood);
+    };
+    const schedule = () => {
+      if (active && !frame) frame = window.requestAnimationFrame(update);
+    };
+    const onPreferenceChange = () => {
+      setReducedMotion(media.matches);
+      schedule();
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(stage);
+    observer.observe(sticky);
+    observer.observe(preview);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     media.addEventListener("change", onPreferenceChange);
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    document.fonts.ready.then(schedule);
+    schedule();
+
     return () => {
+      active = false;
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
       media.removeEventListener("change", onPreferenceChange);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 
-  useEffect(() => {
-    if (!running) return;
-    const interval = window.setInterval(() => {
-      setDemo(current => {
-        const moodIndex = (current.moodIndex + 1) % moods.length;
-        return { moodIndex, view: moods[moodIndex].view };
-      });
-    }, 5000);
-    return () => window.clearInterval(interval);
-  }, [running]);
-
   return (
-    <div ref={demoRef} className="app-music-preview music-mood-demo" style={palette} data-mood={mood.id} data-view={demo.view} data-playing={running}>
-      <div className="music-mood-sequence" aria-label="Automatic music mood sequence">
-        {moods.map(option => <span key={option.id} data-active={mood.id === option.id}>{option.label}</span>)}
-      </div>
-      <div className="music-mood-phone">
-        <AppDeviceFrame>
-          <div className="music-mood-screen" role="group" aria-label={`${mood.label} ${demo.view} appearance illustration`}>
-            <div className="music-mood-backgrounds" aria-hidden="true">
-              {moods.map(option => (
-                <div key={option.id} className="music-mood-background" data-active={mood.id === option.id}>
-                  <img src={option.photo} alt="" style={{ objectPosition: option.photoPosition }} decoding="async" />
-                </div>
-              ))}
-            </div>
-            <div className="music-mood-status"><span>9:41</span><span aria-hidden="true">5G &#9646;</span></div>
-            <div className="music-mood-content" key={`${mood.id}-${demo.view}`}>
-              <header><span>Certain</span><h3>{demo.view === "workout" ? "Morning workout" : "Nutrition"}</h3></header>
-              {demo.view === "workout" ? <WorkoutExample /> : <NutritionExample />}
-            </div>
-            <div className="music-mood-glass music-mood-now-playing">
-              <div className="music-mood-cover"><img src={mood.photo} alt="" decoding="async" /></div>
-              <div><strong>{mood.mix}</strong><span>Stock music artwork</span></div>
-              <Music2 size={14} aria-hidden="true" />
-            </div>
-            <div className="music-mood-nav" aria-hidden="true">
-              <span data-active={demo.view === "workout"}><Dumbbell size={16} />Workouts</span>
-              <span data-active={demo.view === "nutrition"}><Utensils size={16} />Nutrition</span>
-            </div>
+    <div ref={stageRef} className="music-mood-stage" style={palette} data-reduced-motion={reducedMotion} data-mood={mood.id} data-view={mood.view}>
+      <div ref={stickyRef} className="music-mood-sticky">
+        <div ref={previewRef} className="app-music-preview music-mood-demo">
+          <div className="music-mood-sequence" aria-label="Scroll-driven music mood sequence">
+            {moods.map(option => <span key={option.id} data-active={mood.id === option.id}>{option.label}</span>)}
           </div>
-        </AppDeviceFrame>
-      </div>
-      <div className="music-mood-footer">
-        <p className="music-mood-caption">{playing ? "Autoplay" : "Paused"} &middot; {mood.label} &middot; {demo.view === "workout" ? "Workouts" : "Nutrition"}</p>
-        <button className="music-mood-play" type="button" aria-label={playing ? "Pause mood animation" : "Play mood animation"} onClick={() => setPlaying(current => !current)}>
-          {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-        </button>
+          <div className="music-mood-phone">
+            <AppDeviceFrame>
+              <div className="music-mood-screen" role="group" aria-label={`${mood.label} ${mood.view} appearance illustration`}>
+                <div className="music-mood-backgrounds" aria-hidden="true">
+                  {moods.map(option => (
+                    <div key={option.id} className="music-mood-background" data-active={mood.id === option.id}>
+                      <img src={option.photo} alt="" style={{ objectPosition: option.photoPosition }} decoding="async" />
+                    </div>
+                  ))}
+                </div>
+                <div className="music-mood-status"><span>9:41</span><span aria-hidden="true">5G &#9646;</span></div>
+                <div className="music-mood-content" key={mood.id}>
+                  <header><span>Certain</span><h3>{mood.view === "workout" ? "Morning workout" : "Nutrition"}</h3></header>
+                  {mood.view === "workout" ? <WorkoutExample /> : <NutritionExample />}
+                </div>
+                <div className="music-mood-glass music-mood-now-playing">
+                  <div className="music-mood-cover"><img src={mood.photo} alt="" decoding="async" /></div>
+                  <div><strong>{mood.mix}</strong><span>Stock music artwork</span></div>
+                  <Music2 size={14} aria-hidden="true" />
+                </div>
+                <div className="music-mood-nav" aria-hidden="true">
+                  <span data-active={mood.view === "workout"}><Dumbbell size={16} />Workouts</span>
+                  <span data-active={mood.view === "nutrition"}><Utensils size={16} />Nutrition</span>
+                </div>
+              </div>
+            </AppDeviceFrame>
+          </div>
+          <div className="music-mood-footer">
+            <p className="music-mood-caption">{reducedMotion ? "Appearance preview" : "Scroll to explore"} &middot; {mood.label} &middot; {mood.view === "workout" ? "Workouts" : "Nutrition"}</p>
+            {!reducedMotion && <ArrowDown size={14} aria-hidden="true" />}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -118,37 +118,35 @@ export default function CertainApp() {
       </section>
 
       <section className="app-music-section container" id="app-music" aria-labelledby="app-music-title">
-        <div className="app-music-copy">
-          <div className="app-music-intro">
-            <p className="showcase-eyebrow">Music-reactive appearance</p>
-            <h2 id="app-music-title">Your mood changes.<br /><em>Your app follows.</em></h2>
-            <p>Disco energy, a metal workout, or Hindi favourites. Change what you're listening to and Certain changes with you: artwork, colours and the feel of your screens.</p>
-          </div>
-          <div className="app-music-details">
-            <ul className="app-music-points">
-              <li>
-                <h3>Disco. Metal. Hindi.</h3>
-                <p>Different soundtracks, different energy. Watch the app flow automatically from one music mood to the next.</p>
-              </li>
-              <li>
-                <h3>More than a background.</h3>
-                <p>Artwork and music-inspired colours change together across workout and nutrition screens.</p>
-              </li>
-              <li>
-                <h3>Always your choice.</h3>
-                <p>Use Adaptive Appearance, or stick with your preferred colour theme.</p>
-              </li>
-            </ul>
-            <p className="app-music-note">Autoplay appearance preview with free-use stock photography and example data, not actual album artwork. Actual iOS screenshots are shown below.</p>
-            <p className="app-music-stock-credit">
-              Photos: <a href="https://www.pexels.com/photo/a-disco-mirror-ball-8132441/" target="_blank" rel="noreferrer">Anna Pou</a>,{" "}
-              <a href="https://www.pexels.com/photo/musician-with-an-electric-guitar-standing-on-stage-in-red-lighting-14665870/" target="_blank" rel="noreferrer">Caique Nascimento</a>,{" "}
-              <a href="https://www.pexels.com/photo/acoustic-guitar-with-warm-background-lighting-30326465/" target="_blank" rel="noreferrer">Lucas Andrade</a>{" "}
-              / Pexels &middot; <a href="https://www.pexels.com/license/" target="_blank" rel="noreferrer">Free-use licence</a>.
-            </p>
-          </div>
+        <div className="app-music-intro">
+          <p className="showcase-eyebrow">Music-reactive appearance</p>
+          <h2 id="app-music-title">Your mood changes.<br /><em>Your app follows.</em></h2>
+          <p>Disco energy, a metal workout, or Hindi favourites. Change what you're listening to and Certain changes with you: artwork, colours and the feel of your screens.</p>
         </div>
         <MusicMoodDemo />
+        <div className="app-music-details">
+          <ul className="app-music-points">
+            <li>
+              <h3>Disco. Metal. Hindi.</h3>
+              <p>Different soundtracks, different energy. Scroll to bring the phone into focus, move through each music mood, and carry on exploring.</p>
+            </li>
+            <li>
+              <h3>More than a background.</h3>
+              <p>Artwork and music-inspired colours change together across workout and nutrition screens.</p>
+            </li>
+            <li>
+              <h3>Always your choice.</h3>
+              <p>Use Adaptive Appearance, or stick with your preferred colour theme.</p>
+            </li>
+          </ul>
+          <p className="app-music-note">Scroll-driven appearance preview with free-use stock photography and example data, not actual album artwork. Actual iOS screenshots are shown below.</p>
+          <p className="app-music-stock-credit">
+            Photos: <a href="https://www.pexels.com/photo/a-disco-mirror-ball-8132441/" target="_blank" rel="noreferrer">Anna Pou</a>,{" "}
+            <a href="https://www.pexels.com/photo/musician-with-an-electric-guitar-standing-on-stage-in-red-lighting-14665870/" target="_blank" rel="noreferrer">Caique Nascimento</a>,{" "}
+            <a href="https://www.pexels.com/photo/acoustic-guitar-with-warm-background-lighting-30326465/" target="_blank" rel="noreferrer">Lucas Andrade</a>{" "}
+            / Pexels &middot; <a href="https://www.pexels.com/license/" target="_blank" rel="noreferrer">Free-use licence</a>.
+          </p>
+        </div>
       </section>
 
       <section className="app-capabilities-section container" aria-labelledby="app-capabilities-title">
