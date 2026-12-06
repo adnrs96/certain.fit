@@ -5,50 +5,32 @@
   transition: border-color 600ms ease;
 }
 
-.music-mood-controls,
-.music-mood-options {
+.music-mood-sequence {
   display: flex;
-  gap: 8px;
-}
-
-.music-mood-controls {
-  align-items: center;
+  justify-content: center;
+  gap: 20px;
   margin-bottom: 24px;
+  color: var(--show-muted);
+  font-size: 12px;
 }
 
-.music-mood-options {
-  flex: 1;
-  min-width: 0;
-}
-
-.music-mood-controls button {
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid #ffffff30;
-  border-radius: 6px;
-  background: #101016;
-  color: #f6f2eb;
-  font: 500 12px / 1.4 var(--font-sans);
-  cursor: pointer;
-}
-
-.music-mood-options button {
-  flex: 1;
-  min-width: 0;
-}
-
-.music-mood-controls button[aria-pressed="true"] {
-  border-color: var(--mood-accent);
+.music-mood-sequence span[data-active="true"] {
   color: var(--mood-accent);
-  background: #ffffff0c;
 }
 
 .music-mood-play {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--show-muted);
   flex: none;
+  cursor: pointer;
 }
 
 .music-mood-phone {
@@ -85,20 +67,20 @@
   opacity: 1;
 }
 
-.music-mood-art {
+.music-mood-screen .music-mood-background img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+  animation: music-mood-photo 10s ease-in-out infinite alternate;
 }
 
-.music-mood-background > .music-mood-art {
-  opacity: 0.65;
-}
-
-.music-mood-orbit {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: music-mood-orbit 24s linear infinite;
+.music-mood-background::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#080810bf, #08081015 55%, #08081055);
+  content: "";
 }
 
 .music-mood-status {
@@ -242,6 +224,12 @@
   flex: none;
 }
 
+.music-mood-screen .music-mood-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .music-mood-now-playing > div:nth-child(2) {
   flex: 1;
   min-width: 0;
@@ -269,7 +257,7 @@
   background: #101018ee;
 }
 
-.music-mood-nav button {
+.music-mood-nav > span {
   display: grid;
   flex: 1;
   justify-items: center;
@@ -281,27 +269,35 @@
   background: transparent;
   color: #bbb8c4;
   font: 400 9px / 1.4 var(--font-sans);
-  cursor: pointer;
 }
 
-.music-mood-nav button[aria-pressed="true"] {
+.music-mood-nav > span[data-active="true"] {
   color: var(--mood-accent);
   background: #ffffff0b;
 }
 
+.music-mood-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
 .music-mood-caption {
-  margin: 18px 0 0;
+  margin: 0;
   color: var(--show-muted);
   font-size: 11px;
   text-align: center;
 }
 
-.music-mood-demo[data-playing="false"] .music-mood-orbit {
+.music-mood-demo[data-playing="false"] .music-mood-background img {
   animation-play-state: paused;
 }
 
-@keyframes music-mood-orbit {
-  to { transform: rotate(360deg); }
+@keyframes music-mood-photo {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
 }
 
 @keyframes music-mood-enter {
@@ -311,12 +307,11 @@
 
 @media (max-width: 680px) {
   .app-music-preview.music-mood-demo { padding: 16px; }
-  .music-mood-controls, .music-mood-options { gap: 6px; }
-  .music-mood-controls button { padding-inline: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .music-mood-demo *,
+  .music-mood-screen .music-mood-background img,
   .app-music-preview.music-mood-demo {
     animation: none;
     transition: none;

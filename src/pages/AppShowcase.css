@@ -293,7 +293,8 @@
   font-style: normal;
 }
 
-.app-music-copy > p:not(.showcase-eyebrow) {
+.app-music-intro > p:not(.showcase-eyebrow),
+.app-music-details > p {
   color: var(--show-muted);
   font-size: 15px;
   line-height: 1.75;
@@ -320,11 +321,15 @@
   line-height: 1.75;
 }
 
-.app-music-copy > p.app-music-note {
+.app-music-details > p.app-music-note {
   font-size: 11px;
 }
 
-.app-music-note a {
+.app-music-details > p.app-music-stock-credit {
+  font-size: 10px;
+}
+
+.app-music-stock-credit a {
   color: inherit;
   text-underline-offset: 3px;
 }
@@ -598,6 +603,11 @@
   .app-tablet-section { grid-template-columns: minmax(0, 1fr); padding-block: 48px; gap: 32px; }
   .app-tablet-copy { grid-row: 1; }
   .app-music-section { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 48px; }
+  .app-music-copy { display: contents; }
+  .app-music-intro { grid-row: 1; }
+  .music-mood-demo { grid-row: 2; }
+  .app-music-details { grid-row: 3; }
+  .app-music-details .app-music-points { margin-top: 0; }
   .app-music-preview { width: 100%; max-width: 480px; justify-self: center; padding: 16px; }
 }
 

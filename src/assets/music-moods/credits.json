@@ -1,0 +1,32 @@
+{
+  "licence": "Pexels License",
+  "licenceUrl": "https://www.pexels.com/license/",
+  "verifiedOn": "2026-12-06",
+  "usage": "Illustrative stock-photo music backgrounds, not actual album artwork or an endorsement by the pictured musician.",
+  "photos": [
+    {
+      "mood": "disco",
+      "file": "disco.webp",
+      "title": "A Disco Mirror Ball",
+      "photographer": "Anna Pou",
+      "source": "https://www.pexels.com/photo/a-disco-mirror-ball-8132441/",
+      "download": "https://images.pexels.com/photos/8132441/pexels-photo-8132441.jpeg?auto=compress&cs=tinysrgb&w=1200"
+    },
+    {
+      "mood": "metal",
+      "file": "metal.webp",
+      "title": "Musician with an Electric Guitar Standing on Stage in Red Lighting",
+      "photographer": "Caique Nascimento",
+      "source": "https://www.pexels.com/photo/musician-with-an-electric-guitar-standing-on-stage-in-red-lighting-14665870/",
+      "download": "https://images.pexels.com/photos/14665870/pexels-photo-14665870.jpeg?auto=compress&cs=tinysrgb&w=1000"
+    },
+    {
+      "mood": "hindi",
+      "file": "hindi.webp",
+      "title": "Acoustic Guitar with Warm Background Lighting",
+      "photographer": "Lucas Andrade",
+      "source": "https://www.pexels.com/photo/acoustic-guitar-with-warm-background-lighting-30326465/",
+      "download": "https://images.pexels.com/photos/30326465/pexels-photo-30326465.jpeg?auto=compress&cs=tinysrgb&w=1000"
+    }
+  ]
+}
