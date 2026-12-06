@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import TransformationPhotos from "@/components/TransformationPhotos";
+import ExpertiseSummary from "@/components/ExpertiseSummary";
 import ConversationLink from "@/components/ConversationLink";
 import akshatPortrait from "@/assets/akshat-hero-colour-corrected.webp";
 import akshatBefore from "@/assets/akshat-then.jpg";
@@ -42,22 +42,21 @@ const HomeStoryIntro = () => (
         </div>
       </div>
     </div>
-    <div className="container editorial-story">
+    <div className="container editorial-story" id="coaching-credentials" aria-labelledby="lived-experience-title">
       <div className="editorial-story-copy">
-        <p className="showcase-eyebrow">The story behind Certain</p>
-        <h2>Built on lived experience.</h2>
+        <h2 id="lived-experience-title">Built on lived experience.</h2>
         <div className="showcase-body">
           <p>
-            At <strong>Certain Fitness</strong>, our mission is to help people
-            reclaim their <strong>health, physical capabilities, confidence</strong>{" "}
-            and <strong>freedom</strong> through a simple, curated system.
+            I know what it feels like to start again. My own transformation
+            gives me lived understanding; formal training in nutrition, sleep,
+            stress and recovery gives me the tools to support yours.
           </p>
         </div>
+        <Link className="showcase-secondary" to="/coach#qualifications">
+          My story &amp; qualifications <ArrowRight aria-hidden="true" size={16} />
+        </Link>
       </div>
-      <div className="showcase-story-photos">
-        <p>FAANG Senior SWE</p>
-        <TransformationPhotos beforeCaption="Before" afterCaption="Now" />
-      </div>
+      <ExpertiseSummary />
     </div>
   </section>
 );

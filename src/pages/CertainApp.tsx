@@ -99,6 +99,10 @@ export default function CertainApp() {
             <a className="showcase-secondary" href="#app-features">See the screens <ArrowDown aria-hidden="true" size={16} /></a>
           </div>
           <p className="app-preview-note">Actual app screens, populated with example data and a music-reactive wallpaper.</p>
+          <a className="app-music-jump" href="#app-music">
+            <Music2 aria-hidden="true" size={17} /> Discover music-reactive appearance
+            <ArrowDown aria-hidden="true" size={15} />
+          </a>
         </div>
         <div className="app-screenshot-stack">
           <figure className="app-hero-screen app-hero-screen-secondary">
@@ -109,6 +113,41 @@ export default function CertainApp() {
             <AppDeviceFrame src={activeWorkoutScreen} alt="Certain's iPhone workout with example weights and reps, the running timer and a music-reactive wallpaper" width={1206} height={2622} />
             <figcaption><span>iPhone</span>Your workout, in motion.</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className="app-music-section container" id="app-music" aria-labelledby="app-music-title">
+        <div className="app-music-copy">
+          <p className="showcase-eyebrow">Music-reactive appearance</p>
+          <h2 id="app-music-title">Your soundtrack.<br /><em>Your space.</em></h2>
+          <p>With Adaptive Appearance, Certain follows the artwork and colours of your now-playing music. Bring a little of your personality into every workout and food log.</p>
+          <ul className="app-music-points">
+            <li>
+              <h3>Your music, in the background.</h3>
+              <p>Now-playing artwork from Apple Music and connected music sources becomes part of your app.</p>
+            </li>
+            <li>
+              <h3>A colour palette with personality.</h3>
+              <p>Music-inspired colours give your training and nutrition screens a more personal feel.</p>
+            </li>
+            <li>
+              <h3>Always your choice.</h3>
+              <p>Use Adaptive Appearance, or stick with your preferred colour theme.</p>
+            </li>
+          </ul>
+          <p className="app-music-note">Available on iOS. These actual app screens use example data and illustrative mountain artwork, not actual album artwork. <a href="#app-wallpaper-credit">Wallpaper credit &amp; licence</a>.</p>
+        </div>
+        <div className="app-music-preview">
+          <div className="app-music-screens">
+            <figure className="app-music-screen">
+              <AppDeviceFrame src={activeWorkoutScreen} alt="Actual Certain iPhone workout with a running timer and example music-reactive mountain artwork" width={1206} height={2622} loading="lazy" />
+              <figcaption>Workouts, with your mood.</figcaption>
+            </figure>
+            <figure className="app-music-screen">
+              <AppDeviceFrame src={nutritionScreen} alt="Actual Certain iPhone food diary with the same example music-reactive mountain artwork" width={1206} height={2622} loading="lazy" />
+              <figcaption>Nutrition, with personality.</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -176,7 +215,7 @@ export default function CertainApp() {
             Actual Certain iPhone and iPad screenshots, using example data.
             The wallpaper demonstrates how Adaptive Appearance responds to music; it is not actual album artwork.
           </p>
-          <p className="app-screen-credit">
+          <p className="app-screen-credit" id="app-wallpaper-credit">
             Example wallpaper: <a href="https://www.pexels.com/photo/mountain-ranges-during-orange-sunset-904269/" target="_blank" rel="noreferrer">Rohit Gangwar / Pexels</a>
             {" "}&middot; <a href="https://www.pexels.com/license/" target="_blank" rel="noreferrer">Free-use licence</a>.
           </p>
