@@ -227,7 +227,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(40px, 7vw, 104px);
   min-height: 660px;
@@ -288,6 +288,27 @@
   line-height: 1.7;
 }
 
+.editorial-site .editorial-hero-transition {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: clamp(12px, 1.4vw, 20px);
+  width: 100%;
+  max-width: 520px;
+  justify-self: end;
+}
+
+.editorial-site .editorial-hero-transition-arrow {
+  position: absolute;
+  top: 8px;
+  left: 35%;
+  width: 47%;
+  height: auto;
+  color: var(--ink-primary);
+  pointer-events: none;
+}
+
 .editorial-site .editorial-hero-portrait {
   width: 100%;
   max-width: 420px;
@@ -296,8 +317,15 @@
   border: 1px solid #fffdf8;
   background: #faf8f3;
   box-shadow: 0 16px 48px #211a1233;
-  justify-self: end;
-  align-self: center;
+  align-self: start;
+}
+
+.editorial-site .editorial-hero-portrait-before {
+  padding: 6px 6px 0;
+}
+
+.editorial-site .editorial-hero-portrait-after {
+  margin-top: clamp(110px, 10vw, 150px);
 }
 
 .editorial-site .editorial-hero-portrait img {
@@ -826,6 +854,8 @@
   .editorial-site .editorial-hero-grid h1 { max-width: 450px; font-size: clamp(46px, 11vw, 62px); }
   .editorial-site .editorial-hero-grid .showcase-body p { font-size: 16px; }
   .editorial-site .editorial-hero-portrait { max-width: 440px; justify-self: center; }
+  .editorial-site .editorial-hero-transition { justify-self: center; }
+  .editorial-site .editorial-hero-portrait-after { margin-top: 100px; }
   .editorial-site .editorial-story { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 56px 64px; }
   .editorial-site .showcase-programme-support { margin-top: 56px; }
   .editorial-site .showcase-programme-content { padding: 24px; }

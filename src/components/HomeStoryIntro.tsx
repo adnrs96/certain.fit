@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import TransformationPhotos from "@/components/TransformationPhotos";
 import ConversationLink from "@/components/ConversationLink";
 import akshatPortrait from "@/assets/akshat-hero-colour-corrected.webp";
+import akshatBefore from "@/assets/akshat-then.jpg";
 import runningBackdrop from "@/assets/hero-running-background.webp";
 
 const HomeStoryIntro = () => (
@@ -27,10 +28,19 @@ const HomeStoryIntro = () => (
             <Link className="showcase-secondary" to="/coach">Read my story <ArrowRight aria-hidden="true" size={16} /></Link>
           </div>
         </div>
-        <figure className="editorial-hero-portrait">
-          <img src={akshatPortrait} alt="Akshat, founder of Certain Fitness, after his transformation" width="1086" height="1448" />
-          <figcaption>Akshat · Founder, Certain Fitness</figcaption>
-        </figure>
+        <div className="editorial-hero-transition" role="group" aria-label="Akshat's before and now transformation">
+          <figure className="editorial-hero-portrait editorial-hero-portrait-before">
+            <img src={akshatBefore} alt="Akshat on his 27th birthday, before his transformation" width="900" height="1200" />
+            <figcaption>Before</figcaption>
+          </figure>
+          <svg className="editorial-hero-transition-arrow" viewBox="0 0 180 110" fill="none" aria-hidden="true" focusable="false">
+            <path d="M14 18C82 0 145 36 154 100M142 88l12 12 8-16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <figure className="editorial-hero-portrait editorial-hero-portrait-after">
+            <img src={akshatPortrait} alt="Akshat, founder of Certain, after his transformation" width="1086" height="1448" />
+            <figcaption>Now · Akshat, founder</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
     <div className="container editorial-story">
