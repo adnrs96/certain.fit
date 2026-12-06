@@ -16,26 +16,18 @@ type Mood = {
   photoPosition: string;
   glow: string;
   view: View;
-  arrival: number;
 };
 
 const moods = [
-  { id: "disco", label: "Disco", mix: "Disco nights", accent: "#75f3ea", photo: discoPhoto, photoPosition: "75% center", glow: "#378fad55", view: "workout", arrival: 0.12 },
-  { id: "metal", label: "Metal", mix: "Heavy rotation", accent: "#ff8068", photo: metalPhoto, photoPosition: "center 65%", glow: "#df413555", view: "nutrition", arrival: 0.4 },
-  { id: "hindi", label: "Hindi", mix: "Hindi favourites", accent: "#ffd18b", photo: hindiPhoto, photoPosition: "45% center", glow: "#efad5555", view: "workout", arrival: 0.66 },
+  { id: "disco", label: "Disco", mix: "Disco nights", accent: "#75f3ea", photo: discoPhoto, photoPosition: "75% center", glow: "#378fad55", view: "workout" },
+  { id: "metal", label: "Metal", mix: "Heavy rotation", accent: "#ff8068", photo: metalPhoto, photoPosition: "center 65%", glow: "#df413555", view: "nutrition" },
+  { id: "hindi", label: "Hindi", mix: "Hindi favourites", accent: "#ffd18b", photo: hindiPhoto, photoPosition: "45% center", glow: "#efad5555", view: "workout" },
 ] satisfies Mood[];
 
 type Palette = CSSProperties & {
   "--mood-accent": string;
   "--mood-glow": string;
 };
-
-type ArtworkStyle = Palette & {
-  "--art-x": string;
-  "--art-opacity": string;
-};
-
-type PhotoStyle = CSSProperties & { "--photo-reveal": string };
 
 function WorkoutExample() {
   return (
@@ -102,7 +94,8 @@ export default function MusicMoodDemo() {
       const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
       const progress = media.matches ? 0 : Math.min(1, Math.max(0, (top - stage.getBoundingClientRect().top) / Math.max(1, distance)));
       const entrance = Math.min(1, progress / 0.18);
-      const focus = media.matches ? 1 : entrance;
+      const exit = Math.min(1, Math.max(0, (1 - progress) / 0.18));
+      const focus = media.matches ? 1 : Math.min(entrance, exit);
       const easedFocus = focus * focus * (3 - 2 * focus);
       const fit = media.matches ? 1 : Math.min(1.18, (sticky.clientHeight - 48) / preview.offsetHeight, (sticky.clientWidth - 24) / preview.offsetWidth);
 
@@ -112,18 +105,8 @@ export default function MusicMoodDemo() {
       stage.style.setProperty("--music-focus", String(easedFocus));
       stage.style.setProperty("--music-photo-scale", String(1 + progress * 0.06));
       stage.dataset.progress = progress.toFixed(4);
-      stage.dataset.phase = progress < 0.18 ? "enter" : "themes";
-      const sourceOffset = Math.min(240, Math.max(80, (sticky.clientWidth / fit - 104) / 2 - 16));
-      moods.forEach(option => {
-        const travel = Math.min(1, Math.max(0, (progress - option.arrival + 0.14) / 0.26));
-        const x = travel < 0.55 ? -sourceOffset * (1 - travel / 0.55) : (travel - 0.55) / 0.45 * 80;
-        const opacity = Math.max(0, Math.min(1, travel / 0.18, (1 - travel) / 0.2));
-        const reveal = Math.min(1, Math.max(0, (progress - option.arrival + 0.035) / 0.07));
-        stage.style.setProperty(`--art-${option.id}-x`, `${x}px`);
-        stage.style.setProperty(`--art-${option.id}-opacity`, String(opacity));
-        stage.style.setProperty(`--photo-${option.id}-reveal`, String(reveal));
-      });
-      const nextMood = progress < moods[1].arrival ? 0 : progress < moods[2].arrival ? 1 : 2;
+      stage.dataset.phase = progress < 0.18 ? "enter" : progress > 0.82 ? "exit" : "themes";
+      const nextMood = progress < 0.4 ? 0 : progress < 0.66 ? 1 : 2;
       setMoodIndex(current => current === nextMood ? current : nextMood);
     };
     const schedule = () => {
@@ -164,14 +147,11 @@ export default function MusicMoodDemo() {
             <AppDeviceFrame>
               <div className="music-mood-screen" role="group" aria-label={`${mood.label} ${mood.view} appearance illustration`}>
                 <div className="music-mood-backgrounds" aria-hidden="true">
-                  {moods.map((option, index) => {
-                    const photoStyle: PhotoStyle = { zIndex: index, "--photo-reveal": `var(--photo-${option.id}-reveal, 0)` };
-                    return (
-                      <div key={option.id} className="music-mood-background" data-active={mood.id === option.id} style={photoStyle}>
-                        <img src={option.photo} alt="" style={{ objectPosition: option.photoPosition }} decoding="async" />
-                      </div>
-                    );
-                  })}
+                  {moods.map(option => (
+                    <div key={option.id} className="music-mood-background" data-active={mood.id === option.id}>
+                      <img src={option.photo} alt="" style={{ objectPosition: option.photoPosition }} decoding="async" />
+                    </div>
+                  ))}
                 </div>
                 <div className="music-mood-status"><span>9:41</span><span aria-hidden="true">5G &#9646;</span></div>
                 <div className="music-mood-content" key={mood.id}>
@@ -189,27 +169,9 @@ export default function MusicMoodDemo() {
                 </div>
               </div>
             </AppDeviceFrame>
-            <div className="music-artwork-flow" aria-hidden="true">
-              {moods.map(option => {
-                const artworkStyle: ArtworkStyle = {
-                  "--mood-accent": option.accent,
-                  "--mood-glow": option.glow,
-                  "--art-x": `var(--art-${option.id}-x, -240px)`,
-                  "--art-opacity": `var(--art-${option.id}-opacity, 0)`,
-                };
-                return (
-                  <div key={option.id} className="music-artwork-card" data-artwork={option.id} style={artworkStyle}>
-                    <span className="music-artwork-label"><Music2 size={12} />Now playing</span>
-                    <img src={option.photo} alt="" decoding="async" />
-                    <strong>{option.mix}</strong>
-                    <span className="music-artwork-trail" />
-                  </div>
-                );
-              })}
-            </div>
           </div>
           <div className="music-mood-footer">
-            <p className="music-mood-caption">Music artwork &rarr; app colours<br />{reducedMotion ? "Appearance preview" : "Scroll to explore"} &middot; {mood.label}</p>
+            <p className="music-mood-caption">{reducedMotion ? "Appearance preview" : "Scroll to explore"} &middot; {mood.label} &middot; {mood.view === "workout" ? "Workouts" : "Nutrition"}</p>
             {!reducedMotion && <ArrowDown size={14} aria-hidden="true" />}
           </div>
         </div>

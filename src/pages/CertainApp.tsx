@@ -119,9 +119,9 @@ export default function CertainApp() {
 
       <section className="app-music-section container" id="app-music" aria-labelledby="app-music-title">
         <div className="app-music-intro">
-          <p className="showcase-eyebrow app-music-introducing">Introducing</p>
-          <h2 id="app-music-title">MUSIC <span className="app-music-reactive">REACTIVE</span> APPEARANCE</h2>
-          <p>Disco energy, a metal workout, or Hindi favourites. Your now-playing artwork flows into Certain and brings its colours with it. Scroll to see your music change the app.</p>
+          <p className="showcase-eyebrow">Music-reactive appearance</p>
+          <h2 id="app-music-title">Your mood changes.<br /><em>Your app follows.</em></h2>
+          <p>Disco energy, a metal workout, or Hindi favourites. Change what you're listening to and Certain changes with you: artwork, colours and the feel of your screens.</p>
         </div>
         <MusicMoodDemo />
         <div className="app-music-details">
@@ -132,7 +132,7 @@ export default function CertainApp() {
             </li>
             <li>
               <h3>More than a background.</h3>
-              <p>The artwork slides into the app and its colours sweep across workout and nutrition screens.</p>
+              <p>Artwork and music-inspired colours change together across workout and nutrition screens.</p>
             </li>
             <li>
               <h3>Always your choice.</h3>
