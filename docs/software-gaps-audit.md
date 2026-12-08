@@ -9,7 +9,10 @@
 
 1. **Repository & Directory Layout (Case-Insensitive APFS Warning):**
    - `/Users/mayankvarma/Downloads/certain-crm/CertainApp` — Native SwiftUI iOS app (`Certain.xcodeproj`, generated from `project.yml` via `xcodegen generate --spec project.yml`).
-   - `/Users/mayankvarma/Downloads/certain-crm/certain.fit` — Marketing website, embedded `/app` React client (`Nutrition` & `Programme`), and Vercel serverless routes (`/api/account/delete.js`, `/api/account/profile.js`, `/auth/callback`, `/privacy`, `/terms`).
+   - `/Users/mayankvarma/Downloads/certain-crm/certain.fit` — Marketing website, embedded `/app` React client (`Nutrition` & `Programme`), and Vercel serverless routes (`/api/account/delete.js`, `/api/account/profile.js`, `/api/mobile/index.js`, `/auth/callback`, `/privacy`, `/terms`).
+     - **Canonical GitHub Repository:** `https://github.com/akshatpriyansh/certain.fit.git`
+     - **Production Vercel Project:** `certain-health/certain-fit` (`prj_QqdkgMJiSFodBWgpoWv7QIFbnivU`, `certain.fit` `308` → `www.certain.fit`).
+     - **Namecheap DNS Note (Important):** Namecheap XML API access is unavailable on this account (requires 20+ domains or $50+ 2-year spend). All DNS changes for `certain.fit` (`dns1/dns2.registrar-servers.com`) **must be applied manually** in Namecheap → Domain List → `certain.fit` → **Advanced DNS** (`@` `A` → `216.198.79.1`, `www` `CNAME` → `b21de1c1686ee329.vercel-dns-017.com.`, while always preserving Google Workspace `MX 1 smtp.google.com.` and `TXT v=spf1 include:_spf.google.com ~all`).
    - `/Users/mayankvarma/Downloads/certain-crm/certain` & `../app.py` — Local Python 3 Coach CRM (`SQLite` at `../data/certain.db`, `http://127.0.0.1:5050`).
    - **Invariant:** Never rename `../CertainApp` to `../Certain`; on macOS case-insensitive APFS it collides with `../certain`.
 
