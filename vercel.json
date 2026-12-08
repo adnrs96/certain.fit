@@ -6,7 +6,7 @@
     { "src": "^/(certain-app|coach|how-it-works|journal|timeline|programme|start-journey|faq|privacy|terms)/$", "status": 308, "headers": { "Location": "/$1" } },
     { "src": "^/(certain-app|coach|how-it-works|journal|timeline|programme|start-journey|faq)$", "dest": "/$1.html" },
     { "src": "^/\\.well-known/apple-app-site-association$", "dest": "/.well-known/apple-app-site-association", "headers": { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } },
-    { "src": "^/api/account/delete/?$", "dest": "/api/account/delete.js", "headers": { "Cache-Control": "no-store" } },
+    { "src": "^/api/account/(delete|profile)/?$", "dest": "/api/account/$1.js", "headers": { "Cache-Control": "no-store" } },
     { "src": "^/auth/callback/?$", "dest": "/auth-callback.html", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" } },
     { "src": "^/(privacy|terms)/?$", "dest": "/$1.html" },
     { "src": "^/app(?:/.*)?$", "dest": "/app.html", "headers": { "X-Robots-Tag": "noindex, follow" } },
