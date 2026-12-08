@@ -66,18 +66,20 @@
   2. Set `CERTAIN_CRM_API_URL: "https://crm.certain.fit"` in `../CertainApp/project.yml` → regenerate `Certain.xcodeproj`.
   3. Verify end-to-end: upload a sample PDF on a physical iPhone → confirm it appears in `/clients/<id>/reports` → click **Confirm report results** & **Start coaching** → reopen iPhone app and verify Step 3 (`Coach review & Week 1 plan`) flips to `Complete ✓`.
 
-### Gap 1 & Gap 2 Update (Implemented — Awaiting Supabase Mumbai Credentials in Vercel):
-- **Status:** Code wired end-to-end across `certain.fit`, `CertainApp`, and `../app.py` (₹0/month for first 50–100 users).
+### Gap 1 & Gap 2 Update (✅ LIVE IN PRODUCTION — Supabase Mumbai `ap-south-1` + TestFlight Build 5):
+- **Status:** **100% Live** (`₹0/month` for first 50–100 users).
+- **Live Cloud Resources:**
+  - **Supabase Organization:** `Certain Health` (`ypzxopuldppujypdtqup`)
+  - **Supabase Project:** `certain-health` (`xviqcnmvxxddnibnajko`, **South Asia — Mumbai `ap-south-1`**, `https://xviqcnmvxxddnibnajko.supabase.co`)
+  - **Schema & Bucket Applied:** `app_clients`, `app_blood_reports`, `app_consultation_leads`, `app_weekly_checkins` (RLS enabled) + private `blood-reports` bucket (`25 MB`, PDF/PNG/JPEG).
+  - **Vercel Env & Cron Live:** `SUPABASE_URL` & `SUPABASE_SERVICE_ROLE_KEY` configured on `certain-health/certain-fit`; `GET https://www.certain.fit/api/mobile/keepalive` verified returning `{"ok":true,"supabase":"awake"}` with daily `0 6 * * *` cron.
+  - **Local Coach CRM Wired:** `/Users/mayankvarma/Downloads/certain-crm/.env` (`0600`, gitignored) auto-loaded on `python3 app.py` startup; click **Sync Cloud App** on `http://127.0.0.1:5050` to pull new client baselines, lab PDFs, and leads and push confirmed reports/plans back to Mumbai.
+  - **TestFlight:** **`Certain 1.0 (Build 5)`** uploaded to App Store Connect with `CERTAIN_CRM_API_URL: "https://www.certain.fit"`. *(Remember to add Build 5 under **App Store Connect → TestFlight → External Groups → Early Access → Builds → `+`** once processing finishes.)*
 - **Architectural Notes & Limits Discovered:**
   1. **Vercel Hobby Plan Limits:** Vercel Hobby allows max **12 Serverless Functions** per deployment and caps serverless request bodies at **`4.5 MB`**. Therefore, all mobile endpoints are consolidated into a single router (`certain.fit/api/mobile/index.js`, keeping total functions at 3: `api/account/delete.js`, `api/account/profile.js`, `api/mobile/index.js`).
   2. **25 MB Lab PDF Direct Signed Upload:** To bypass Vercel's `4.5 MB` payload cap without exposing credentials, `POST /api/mobile/reports/upload-url` verifies the user's WorkOS RS256 JWT and mints a 60-second pre-signed `PUT` URL from Supabase Storage (`POST /storage/v1/object/upload/sign/blood-reports/<path>`). `ClientOnboardingService.swift` streams the PDF directly to Supabase Mumbai (`ap-south-1`), then calls `POST /api/mobile/reports/complete`.
   3. **Supabase Free 7-Day Pause Prevention:** `certain.fit/vercel.json` configures a daily Vercel Cron (`0 6 * * *` → `/api/mobile/keepalive`) so the free Supabase Mumbai Postgres instance never auto-pauses during quiet weeks.
   4. **Local Coach CRM Two-Way Sync:** `../certain/cloud_sync.py` adds a **`Sync Cloud App`** button (`POST /cloud/sync`) to `../app.py` (`http://127.0.0.1:5050`) that pulls new client baselines, consultation leads, weekly check-ins, and lab PDFs into local `data/certain.db` + `data/reports/` and pushes coach-confirmed lab reviews, directives, and macro targets back to Supabase.
-- **Activation Runbook (Once Supabase Project Is Created):**
-  1. Create a free Supabase project in **South Asia (Mumbai — `ap-south-1`)** and run `certain.fit/supabase/schema.sql` in the SQL Editor.
-  2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Vercel (`vercel env add SUPABASE_URL production` and `vercel env add SUPABASE_SERVICE_ROLE_KEY production`), then redeploy (`vercel --prod` or `git push`).
-  3. Export `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env` / shell before running `python3 ../app.py` to enable 1-click **Sync Cloud App** in the Coach CRM.
-  4. Bump `CURRENT_PROJECT_VERSION` in `../CertainApp/project.yml` (which now sets `CERTAIN_CRM_API_URL: "https://www.certain.fit"`) and upload Build 5 to TestFlight so physical TestFlight devices use the cloud routes.
 
 ---
 
