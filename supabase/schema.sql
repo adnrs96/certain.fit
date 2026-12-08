@@ -1,0 +1,101 @@
+-- ============================================================================
+-- Certain Health — Supabase Cloud Schema (Mumbai ap-south-1, Free Tier)
+-- Paste into Supabase Dashboard -> SQL Editor -> New Query -> Run
+-- ============================================================================
+
+-- 1. Private Storage Bucket for Blood Reports (25 MB limit, PDF/PNG/JPEG only)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'blood-reports',
+  'blood-reports',
+  false,
+  26214400,
+  ARRAY['application/pdf', 'image/png', 'image/jpeg']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = false,
+  file_size_limit = 26214400,
+  allowed_mime_types = ARRAY['application/pdf', 'image/png', 'image/jpeg'];
+
+-- 2. Client Profiles, Baseline Intake, Coach Targets & Weekly Plan
+CREATE TABLE IF NOT EXISTS public.app_clients (
+  id                  BIGSERIAL PRIMARY KEY,
+  workos_user_id      TEXT UNIQUE NOT NULL,
+  email               TEXT,
+  name                TEXT NOT NULL DEFAULT 'Certain Member',
+  phone               TEXT,
+  tier                TEXT NOT NULL DEFAULT 'free',
+  start_weight_kg     NUMERIC(5, 1),
+  target_weight_kg    NUMERIC(5, 1),
+  height_ft           INTEGER,
+  height_in           INTEGER,
+  baseline_age_years  INTEGER,
+  primary_goal        TEXT,
+  dietary_preference  TEXT,
+  eating_context      TEXT,
+  medical_notes       TEXT,
+  baseline_completed  BOOLEAN NOT NULL DEFAULT false,
+  blood_report_deferred BOOLEAN NOT NULL DEFAULT false,
+  lab_consent_at      TIMESTAMPTZ,
+  calorie_target      INTEGER,
+  protein_target      INTEGER,
+  step_target         INTEGER NOT NULL DEFAULT 7500,
+  coach_directive     TEXT,
+  plan_ready          BOOLEAN NOT NULL DEFAULT false,
+  plan_json           JSONB,
+  crm_client_id       INTEGER,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. Uploaded Blood Reports Metadata (files stored encrypted in private bucket 'blood-reports')
+CREATE TABLE IF NOT EXISTS public.app_blood_reports (
+  id                  BIGSERIAL PRIMARY KEY,
+  workos_user_id      TEXT NOT NULL REFERENCES public.app_clients(workos_user_id) ON DELETE CASCADE,
+  filename            TEXT NOT NULL,
+  storage_path        TEXT UNIQUE NOT NULL,
+  content_type        TEXT NOT NULL,
+  size_bytes          INTEGER NOT NULL,
+  upload_status       TEXT NOT NULL DEFAULT 'pending',
+  confirmed_by_coach  BOOLEAN NOT NULL DEFAULT false,
+  confirmed_at        TIMESTAMPTZ,
+  synced_to_crm_at    TIMESTAMPTZ,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS ix_app_blood_reports_user
+  ON public.app_blood_reports(workos_user_id, created_at DESC);
+
+-- 4. In-App 1-on-1 Coaching Consultation Leads (from Free Members)
+CREATE TABLE IF NOT EXISTS public.app_consultation_leads (
+  id                  BIGSERIAL PRIMARY KEY,
+  workos_user_id      TEXT,
+  name                TEXT NOT NULL,
+  email               TEXT NOT NULL,
+  phone               TEXT,
+  goal                TEXT,
+  notes               TEXT,
+  status              TEXT NOT NULL DEFAULT 'new',
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 5. Weekly Check-In Submissions (from Paid Members)
+CREATE TABLE IF NOT EXISTS public.app_weekly_checkins (
+  id                  BIGSERIAL PRIMARY KEY,
+  workos_user_id      TEXT NOT NULL REFERENCES public.app_clients(workos_user_id) ON DELETE CASCADE,
+  adherence_score     INTEGER NOT NULL CHECK (adherence_score BETWEEN 1 AND 10),
+  sleep_and_energy    TEXT,
+  wins_and_obstacles  TEXT,
+  synced_to_crm_at    TIMESTAMPTZ,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS ix_app_weekly_checkins_user
+  ON public.app_weekly_checkins(workos_user_id, created_at DESC);
+
+-- 6. Strict Row-Level Security: block all direct browser/anon access.
+-- Only server-side API routes verifying WorkOS RS256 JWTs access tables via service_role.
+ALTER TABLE public.app_clients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.app_blood_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.app_consultation_leads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.app_weekly_checkins ENABLE ROW LEVEL SECURITY;

@@ -1,0 +1,444 @@
+import crypto from "node:crypto";
+
+const MAX_REPORT_BYTES = 25 * 1024 * 1024;
+const ALLOWED_MIME_TYPES = new Set(["application/pdf", "image/png", "image/jpeg"]);
+
+function base64UrlToBuffer(input) {
+  let b64 = input.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = b64.length % 4;
+  if (pad > 0) b64 += "=".repeat(4 - pad);
+  return Buffer.from(b64, "base64");
+}
+
+async function verifyWorkOSAccessToken(req) {
+  const authHeader = req.headers.authorization || "";
+  const match = authHeader.match(/^Bearer\s+([A-Za-z0-9\-._~+/]+=*)$/i);
+  if (!match) {
+    throw Object.assign(new Error("Missing Authorization bearer token."), { status: 401 });
+  }
+
+  const clientId = String(
+    req.headers["x-workos-client-id"] || process.env.WORKOS_CLIENT_ID || "client_01M95JJE2WP29YP24QYQNJEPY2"
+  ).trim();
+  if (!/^client_[A-Za-z0-9]{10,48}$/.test(clientId)) {
+    throw Object.assign(new Error("Invalid WorkOS client_id."), { status: 400 });
+  }
+
+  const parts = match[1].split(".");
+  if (parts.length !== 3) {
+    throw Object.assign(new Error("Invalid access token format."), { status: 401 });
+  }
+
+  const header = JSON.parse(base64UrlToBuffer(parts[0]).toString("utf8"));
+  const payload = JSON.parse(base64UrlToBuffer(parts[1]).toString("utf8"));
+  const signature = base64UrlToBuffer(parts[2]);
+
+  if (header.alg !== "RS256") {
+    throw Object.assign(new Error("Unsupported token signing algorithm."), { status: 401 });
+  }
+
+  const jwksResponse = await fetch(
+    `https://api.workos.com/sso/jwks/${encodeURIComponent(clientId)}`,
+    { headers: { Accept: "application/json" } }
+  );
+  if (!jwksResponse.ok) {
+    throw Object.assign(new Error("Unable to fetch authentication public keys."), { status: 401 });
+  }
+
+  const { keys } = await jwksResponse.json();
+  const jwk =
+    (header.kid && keys?.find((k) => k.kid === header.kid && k.kty === "RSA")) ||
+    keys?.find((k) => k.kty === "RSA");
+  if (!jwk) {
+    throw Object.assign(new Error("Matching signing key not found."), { status: 401 });
+  }
+
+  const publicKey = crypto.createPublicKey({ key: jwk, format: "jwk" });
+  const signingInput = Buffer.from(`${parts[0]}.${parts[1]}`, "utf8");
+  if (!crypto.verify("RSA-SHA256", signingInput, publicKey, signature)) {
+    throw Object.assign(new Error("Invalid token signature."), { status: 401 });
+  }
+
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  if (typeof payload.exp === "number" && payload.exp < nowSeconds - 30) {
+    throw Object.assign(new Error("Session token has expired."), { status: 401 });
+  }
+
+  if (typeof payload.sub !== "string" || !/^user_[A-Za-z0-9]+$/.test(payload.sub)) {
+    throw Object.assign(new Error("Invalid user identifier."), { status: 401 });
+  }
+
+  const jwtTier = String(
+    payload?.metadata?.tier || payload?.["urn:certain:tier"] || req.headers["x-user-tier"] || "free"
+  ).toLowerCase();
+
+  return {
+    workosUserId: payload.sub,
+    email: String(payload.email || req.headers["x-user-email"] || "").trim().toLowerCase() || null,
+    name: String(payload.name || req.headers["x-user-name"] || "Certain Member").trim().slice(0, 120),
+    tier: ["paid", "premium", "coached"].includes(jwtTier) ? "paid" : "free",
+  };
+}
+
+function getSupabaseConfig() {
+  const url = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  if (!url || !key) return null;
+  return { url, key };
+}
+
+async function sbRest(sb, path, { method = "GET", body, headers = {} } = {}) {
+  const resp = await fetch(`${sb.url}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: sb.key,
+      Authorization: `Bearer ${sb.key}`,
+      Accept: "application/json",
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...headers,
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const text = await resp.text();
+  if (!resp.ok) {
+    throw Object.assign(new Error(`Database error (${resp.status}).`), { status: 502, detail: text });
+  }
+  return text ? JSON.parse(text) : null;
+}
+
+async function ensureClientRow(sb, identity) {
+  const uid = encodeURIComponent(identity.workosUserId);
+  const existing = await sbRest(sb, `app_clients?workos_user_id=eq.${uid}&limit=1`);
+  if (Array.isArray(existing) && existing.length > 0) {
+    const row = existing[0];
+    if (identity.tier === "paid" && row.tier !== "paid") {
+      const updated = await sbRest(
+        sb,
+        `app_clients?workos_user_id=eq.${uid}`,
+        {
+          method: "PATCH",
+          body: { tier: "paid", updated_at: new Date().toISOString() },
+          headers: { Prefer: "return=representation" },
+        }
+      );
+      return updated?.[0] || row;
+    }
+    return row;
+  }
+
+  const inserted = await sbRest(sb, "app_clients", {
+    method: "POST",
+    body: {
+      workos_user_id: identity.workosUserId,
+      email: identity.email,
+      name: identity.name || "Certain Member",
+      tier: identity.tier,
+    },
+    headers: { Prefer: "return=representation,resolution=merge-duplicates" },
+  });
+  return inserted?.[0];
+}
+
+async function buildOnboardingState(sb, clientRow) {
+  const uid = encodeURIComponent(clientRow.workos_user_id);
+  const reports =
+    (await sbRest(
+      sb,
+      `app_blood_reports?workos_user_id=eq.${uid}&upload_status=eq.uploaded&order=created_at.desc`
+    )) || [];
+
+  const anyConfirmed = reports.some((r) => r.confirmed_by_coach === true);
+  let bloodStatus = "none";
+  if (anyConfirmed) bloodStatus = "confirmed";
+  else if (reports.length > 0) bloodStatus = "uploaded_pending_review";
+  else if (clientRow.blood_report_deferred) bloodStatus = "deferred";
+
+  return {
+    configured: true,
+    tier: clientRow.tier || "free",
+    coach_directive: clientRow.coach_directive || null,
+    targets: {
+      calories: clientRow.calorie_target ?? null,
+      protein: clientRow.protein_target ?? null,
+      steps: clientRow.step_target || 7500,
+    },
+    checklist: {
+      baseline_completed: Boolean(clientRow.baseline_completed),
+      blood_report_status: bloodStatus,
+      plan_ready: Boolean(clientRow.plan_ready || clientRow.plan_json),
+    },
+    reports: reports.map((r) => ({
+      id: r.id,
+      filename: r.filename,
+      content_type: r.content_type,
+      size_bytes: r.size_bytes,
+      confirmed: Boolean(r.confirmed_by_coach),
+      created_at: String(r.created_at || "").slice(0, 10),
+    })),
+    plan: clientRow.plan_json || null,
+  };
+}
+
+function parseJsonBody(req) {
+  if (!req.body) return {};
+  if (typeof req.body === "object") return req.body;
+  try {
+    return JSON.parse(String(req.body));
+  } catch {
+    throw Object.assign(new Error("Invalid JSON body."), { status: 400 });
+  }
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+
+  const urlObj = new URL(req.url || "/", "https://www.certain.fit");
+  const route = (
+    urlObj.searchParams.get("route") ||
+    urlObj.pathname.replace(/^\/api\/mobile\/?/, "")
+  ).replace(/\/+$/, "");
+
+  const sb = getSupabaseConfig();
+
+  // 1. Daily Vercel Cron Keep-Alive so Supabase Free never pauses after 7 days idle
+  if (route === "keepalive" && req.method === "GET") {
+    if (!sb) return res.status(200).json({ ok: true, supabase: "not_configured" });
+    try {
+      await sbRest(sb, "app_clients?select=id&limit=1");
+      return res.status(200).json({ ok: true, supabase: "awake" });
+    } catch {
+      return res.status(200).json({ ok: false, supabase: "unreachable" });
+    }
+  }
+
+  if (!sb) {
+    return res.status(503).json({
+      configured: false,
+      error: "Cloud storage is not configured yet (set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel).",
+    });
+  }
+
+  try {
+    const identity = await verifyWorkOSAccessToken(req);
+
+    // 2. GET /api/mobile/onboarding
+    if (route === "onboarding" && req.method === "GET") {
+      const clientRow = await ensureClientRow(sb, identity);
+      return res.status(200).json(await buildOnboardingState(sb, clientRow));
+    }
+
+    // 3. POST /api/mobile/onboarding/baseline
+    if (route === "onboarding/baseline" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      await ensureClientRow(sb, identity);
+      const patch = {
+        baseline_completed: true,
+        updated_at: new Date().toISOString(),
+      };
+      if (body.name) patch.name = String(body.name).trim().slice(0, 120);
+      if (body.phone !== undefined) patch.phone = String(body.phone || "").trim().slice(0, 40) || null;
+      if (body.primary_goal !== undefined) patch.primary_goal = String(body.primary_goal || "").trim().slice(0, 600) || null;
+      if (body.food_restrictions !== undefined) patch.dietary_preference = String(body.food_restrictions || "").trim().slice(0, 200) || null;
+      if (body.environment !== undefined) patch.eating_context = String(body.environment || "").trim().slice(0, 800) || null;
+      if (body.medical_notes !== undefined) patch.medical_notes = String(body.medical_notes || "").trim().slice(0, 800) || null;
+
+      for (const [k, min, max, isInt] of [
+        ["start_weight_kg", 20, 400, false],
+        ["target_weight_kg", 20, 400, false],
+        ["height_ft", 3, 8, true],
+        ["height_in", 0, 11, true],
+        ["baseline_age_years", 18, 110, true],
+      ]) {
+        if (body[k] !== undefined && body[k] !== null && body[k] !== "") {
+          const n = Number(body[k]);
+          if (!Number.isFinite(n) || n < min || n > max) {
+            return res.status(400).json({ error: `${k} must be between ${min} and ${max}.` });
+          }
+          patch[k] = isInt ? Math.round(n) : Math.round(n * 10) / 10;
+        }
+      }
+
+      const updated = await sbRest(
+        sb,
+        `app_clients?workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}`,
+        { method: "PATCH", body: patch, headers: { Prefer: "return=representation" } }
+      );
+      return res.status(200).json(await buildOnboardingState(sb, updated[0]));
+    }
+
+    // 4. POST /api/mobile/reports/upload-url (Mints 60s direct-to-Mumbai pre-signed PUT URL for up to 25 MB PDFs)
+    if (route === "reports/upload-url" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      if (body.consent !== true && body.consent !== "1" && body.consent !== 1) {
+        return res.status(400).json({ error: "Explicit consent is required before uploading a blood report." });
+      }
+      const contentType = String(body.content_type || "").toLowerCase();
+      if (!ALLOWED_MIME_TYPES.has(contentType)) {
+        return res.status(400).json({ error: "Use a PDF, PNG, or JPEG blood report." });
+      }
+      const sizeBytes = Number(body.size_bytes || 0);
+      if (!Number.isFinite(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_REPORT_BYTES) {
+        return res.status(400).json({ error: "Choose a report up to 25 MB." });
+      }
+      const rawName = String(body.filename || "blood-report.pdf").replace(/[^\w.\- ()]/g, "_").slice(0, 140) || "blood-report.pdf";
+      const ext = contentType === "application/pdf" ? "pdf" : contentType === "image/png" ? "png" : "jpg";
+      const storagePath = `${identity.workosUserId}/${crypto.randomUUID()}.${ext}`;
+
+      await ensureClientRow(sb, identity);
+      await sbRest(
+        sb,
+        `app_clients?workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}`,
+        {
+          method: "PATCH",
+          body: {
+            lab_consent_at: new Date().toISOString(),
+            blood_report_deferred: false,
+            updated_at: new Date().toISOString(),
+          },
+        }
+      );
+
+      // Request signed upload URL from Supabase Storage (Mumbai ap-south-1)
+      const signResp = await fetch(
+        `${sb.url}/storage/v1/object/upload/sign/blood-reports/${storagePath}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: sb.key,
+            Authorization: `Bearer ${sb.key}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({}),
+        }
+      );
+      if (!signResp.ok) {
+        return res.status(502).json({ error: "Could not prepare encrypted storage upload URL." });
+      }
+      const signJson = await signResp.json();
+      const relativeUrl = signJson.url || "";
+      const signedUploadUrl = relativeUrl.startsWith("http")
+        ? relativeUrl
+        : `${sb.url}/storage/v1${relativeUrl.startsWith("/") ? "" : "/"}${relativeUrl}`;
+
+      const inserted = await sbRest(sb, "app_blood_reports", {
+        method: "POST",
+        body: {
+          workos_user_id: identity.workosUserId,
+          filename: rawName,
+          storage_path: storagePath,
+          content_type: contentType,
+          size_bytes: Math.round(sizeBytes),
+          upload_status: "pending",
+        },
+        headers: { Prefer: "return=representation" },
+      });
+
+      return res.status(200).json({
+        report_id: inserted[0].id,
+        upload_url: signedUploadUrl,
+        token: signJson.token || null,
+      });
+    }
+
+    // 5. POST /api/mobile/reports/complete (Marks direct upload finalized)
+    if (route === "reports/complete" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      const reportId = Number(body.report_id);
+      if (!Number.isInteger(reportId) || reportId <= 0) {
+        return res.status(400).json({ error: "Invalid report_id." });
+      }
+      await sbRest(
+        sb,
+        `app_blood_reports?id=eq.${reportId}&workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}`,
+        { method: "PATCH", body: { upload_status: "uploaded" } }
+      );
+      const clientRow = await ensureClientRow(sb, identity);
+      return res.status(200).json(await buildOnboardingState(sb, clientRow));
+    }
+
+    // 6. POST /api/mobile/reports/defer
+    if (route === "reports/defer" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      const deferred = body.deferred !== false && body.deferred !== "0";
+      await ensureClientRow(sb, identity);
+      const updated = await sbRest(
+        sb,
+        `app_clients?workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}`,
+        {
+          method: "PATCH",
+          body: { blood_report_deferred: deferred, updated_at: new Date().toISOString() },
+          headers: { Prefer: "return=representation" },
+        }
+      );
+      return res.status(200).json(await buildOnboardingState(sb, updated[0]));
+    }
+
+    // 7. DELETE /api/mobile/reports/:id
+    const delMatch = route.match(/^reports\/(\d+)$/);
+    if (delMatch && (req.method === "DELETE" || req.method === "POST")) {
+      const reportId = Number(delMatch[1]);
+      const rows = await sbRest(
+        sb,
+        `app_blood_reports?id=eq.${reportId}&workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}&limit=1`
+      );
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return res.status(404).json({ error: "Report not found." });
+      }
+      const storagePath = rows[0].storage_path;
+      await fetch(`${sb.url}/storage/v1/object/blood-reports/${storagePath}`, {
+        method: "DELETE",
+        headers: { apikey: sb.key, Authorization: `Bearer ${sb.key}` },
+      });
+      await sbRest(
+        sb,
+        `app_blood_reports?id=eq.${reportId}&workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}`,
+        { method: "DELETE" }
+      );
+      const clientRow = await ensureClientRow(sb, identity);
+      return res.status(200).json(await buildOnboardingState(sb, clientRow));
+    }
+
+    // 8. POST /api/mobile/leads/consultation (Saves Free-user 1-on-1 coaching leads!)
+    if (route === "leads/consultation" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      const email = String(body.email || identity.email || "").trim().toLowerCase();
+      if (!email) {
+        return res.status(400).json({ error: "Email is required." });
+      }
+      await sbRest(sb, "app_consultation_leads", {
+        method: "POST",
+        body: {
+          workos_user_id: identity.workosUserId,
+          name: String(body.name || identity.name || "Member").trim().slice(0, 120),
+          email: email.slice(0, 160),
+          phone: String(body.phone || "").trim().slice(0, 40) || null,
+          goal: String(body.goal || "").trim().slice(0, 160) || null,
+          notes: String(body.notes || "").trim().slice(0, 1000) || null,
+        },
+      });
+      return res.status(200).json({ saved: true });
+    }
+
+    // 9. POST /api/mobile/checkins (Saves Paid-user weekly check-ins!)
+    if (route === "checkins" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      const score = Math.min(10, Math.max(1, Math.round(Number(body.adherence_score || 8))));
+      await ensureClientRow(sb, identity);
+      await sbRest(sb, "app_weekly_checkins", {
+        method: "POST",
+        body: {
+          workos_user_id: identity.workosUserId,
+          adherence_score: score,
+          sleep_and_energy: String(body.sleep_and_energy || "").trim().slice(0, 1000) || null,
+          wins_and_obstacles: String(body.wins_and_obstacles || "").trim().slice(0, 1500) || null,
+        },
+      });
+      return res.status(200).json({ saved: true });
+    }
+
+    return res.status(404).json({ error: "Unknown mobile endpoint." });
+  } catch (err) {
+    const status = err.status || 500;
+    return res.status(status).json({ error: err.message || "Request failed." });
+  }
+}
