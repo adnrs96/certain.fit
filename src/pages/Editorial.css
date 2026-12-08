@@ -858,6 +858,39 @@
   color: #d4cbbb;
 }
 
+.editorial-site .footer-legal {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.editorial-site .not-found-section {
+  padding-block: clamp(72px, 10vw, 132px);
+}
+
+.editorial-site .not-found-card {
+  max-width: 580px;
+  padding: clamp(32px, 4vw, 52px);
+  border: 1px solid var(--border-subtle);
+  background: var(--paper);
+}
+
+.editorial-site .not-found-card h1 {
+  margin: 8px 0 16px;
+}
+
+.editorial-site .not-found-card .section-lead {
+  margin: 0 0 28px;
+  color: var(--ink-secondary);
+}
+
+.editorial-site .not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .editorial-site .footer-links h2 {
   font-family: var(--font-sans);
   font-size: 12px;

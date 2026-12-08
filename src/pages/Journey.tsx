@@ -336,16 +336,7 @@ const Journey = () => {
               </div>
             </div>
             <div className="wc-actions">
-              <ConversationLink className="btn-ocean-lg" />
-              <a
-                className="btn-whatsapp hidden"
-                id="wc-whatsapp"
-                href="#"
-                target="_blank"
-                rel="noopener"
-              >
-                Say hello on WhatsApp
-              </a>
+              <ConversationLink id="wc-whatsapp" className="btn-ocean-lg" label="Say hello on WhatsApp" />
               <Link className="btn-ghost-lg" id="wc-timeline" to="/timeline">
                 How long will it take me? →
               </Link>

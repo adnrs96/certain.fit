@@ -13,11 +13,17 @@ async function verifyWorkOSAccessToken(token, clientId) {
     throw new Error("Invalid access token format.");
   }
 
-  const header = JSON.parse(base64UrlToBuffer(parts[0]).toString("utf8"));
-  const payload = JSON.parse(base64UrlToBuffer(parts[1]).toString("utf8"));
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(base64UrlToBuffer(parts[0]).toString("utf8"));
+    payload = JSON.parse(base64UrlToBuffer(parts[1]).toString("utf8"));
+  } catch {
+    throw new Error("Invalid access token payload.");
+  }
   const signature = base64UrlToBuffer(parts[2]);
 
-  if (header.alg !== "RS256") {
+  if (!header || header.alg !== "RS256") {
     throw new Error("Unsupported token signing algorithm.");
   }
 
@@ -30,9 +36,13 @@ async function verifyWorkOSAccessToken(token, clientId) {
   }
 
   const { keys } = await jwksResponse.json();
-  const jwk =
-    (header.kid && keys?.find((k) => k.kid === header.kid && k.kty === "RSA")) ||
-    keys?.find((k) => k.kty === "RSA");
+  if (!Array.isArray(keys) || keys.length === 0) {
+    throw new Error("No signing keys available.");
+  }
+
+  const jwk = header.kid
+    ? keys.find((k) => k.kid === header.kid && k.kty === "RSA")
+    : keys.find((k) => k.kty === "RSA");
   if (!jwk) {
     throw new Error("Matching signing key not found.");
   }
@@ -44,8 +54,26 @@ async function verifyWorkOSAccessToken(token, clientId) {
   }
 
   const nowSeconds = Math.floor(Date.now() / 1000);
-  if (typeof payload.exp === "number" && payload.exp < nowSeconds - 30) {
+  if (typeof payload.exp !== "number" || payload.exp < nowSeconds - 30) {
     throw new Error("Session token has expired.");
+  }
+  if (typeof payload.nbf === "number" && payload.nbf > nowSeconds + 30) {
+    throw new Error("Session token is not yet valid.");
+  }
+
+  if (payload.aud) {
+    const audList = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    const clientAuds = audList.filter((a) => typeof a === "string" && a.startsWith("client_"));
+    if (clientAuds.length > 0 && !clientAuds.includes(clientId)) {
+      throw new Error("Token audience mismatch.");
+    }
+  }
+  if (
+    typeof payload.client_id === "string" &&
+    payload.client_id.startsWith("client_") &&
+    payload.client_id !== clientId
+  ) {
+    throw new Error("Token client mismatch.");
   }
 
   if (typeof payload.sub !== "string" || !/^user_[A-Za-z0-9]+$/.test(payload.sub)) {
@@ -95,9 +123,12 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Missing Authorization bearer token." });
   }
 
-  const clientId = String(
-    req.headers["x-workos-client-id"] || process.env.WORKOS_CLIENT_ID || ""
-  ).trim();
+  const configuredClientId = String(process.env.WORKOS_CLIENT_ID || "").trim();
+  const callerClientId = String(req.headers["x-workos-client-id"] || "").trim();
+  if (configuredClientId && callerClientId && callerClientId !== configuredClientId) {
+    return res.status(401).json({ error: "WorkOS client_id mismatch." });
+  }
+  const clientId = configuredClientId || callerClientId;
   if (!/^client_[A-Za-z0-9]{10,48}$/.test(clientId)) {
     return res.status(400).json({ error: "Invalid WorkOS client_id." });
   }

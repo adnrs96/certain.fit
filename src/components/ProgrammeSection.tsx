@@ -23,8 +23,8 @@ const ProgrammeSection = ({
       <div className="programme-grid">
         <article className="offer-card" data-reveal="">
           <span className="offer-badge">FOUNDING COHORT</span>
-          <h3>The CERTAIN programme</h3>
-          <p className="offer-sub">Founder-led support, for a small founding group.</p>
+          <h3>Certain Nutrition &amp; Certain 360</h3>
+          <p className="offer-sub">Every coaching plan is personally guided by me from Day 0.</p>
           <ul className="offer-list" role="list">
             <li>Work directly with me, Akshat, from Day 0</li>
             <li>Your Growth Journal, from My Story to My Future</li>
@@ -36,9 +36,13 @@ const ProgrammeSection = ({
             <li>Your “making it last” plan for life on your own</li>
           </ul>
           <div className="offer-actions">
-            {showDetailsLink && (
+            {showDetailsLink ? (
               <Link className={appearance === "showcase" ? "showcase-secondary" : "btn-ghost-lg on-dark"} to="/programme">
                 Know more
+              </Link>
+            ) : (
+              <Link className="btn-ghost-lg on-dark" to="/how-it-works">
+                How coaching works
               </Link>
             )}
             <ConversationLink className={appearance === "showcase" ? "showcase-primary" : "btn-ocean-lg on-dark"} />

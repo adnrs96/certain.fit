@@ -16,11 +16,13 @@ const Footer = () => (
         <div>
           <h2>Explore</h2>
           <Link to="/coach">Before and after</Link>
+          <Link to="/how-it-works">How coaching works</Link>
           <Link to="/journal">Growth Journal</Link>
           <Link to={certainAppPath}>Certain App</Link>
         </div>
         <div>
           <h2>Get started</h2>
+          <Link to="/start-journey">Start your story</Link>
           <Link to="/timeline">How long will it take me?</Link>
           <Link to="/programme">Programme</Link>
           <ConversationLink />
@@ -36,11 +38,16 @@ const Footer = () => (
       </p>
       <p className="footer-meta">
         <span>
-          © <span data-year="">2026</span> CERTAIN Fitness
+          © <span data-year="">2026</span> Certain Health
         </span>
-        <a className="team-login" href="/">
-          Team login
-        </a>
+        <span className="footer-legal">
+          <a className="team-login" href="/privacy">
+            Privacy
+          </a>
+          <a className="team-login" href="/terms">
+            Terms
+          </a>
+        </span>
       </p>
     </div>
   </footer>

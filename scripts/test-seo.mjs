@@ -89,3 +89,46 @@ test("trailing slashes resolve to the same canonical and head values are HTML-es
   const head = renderSeoHead({ ...getPageSeo("/"), title: 'Nutrition & "Fitness" <Coaching>' });
   assert.ok(head.includes("Nutrition &amp; &quot;Fitness&quot; &lt;Coaching&gt;"));
 });
+
+test("account API endpoints enforce WORKOS_CLIENT_ID precedence and safe JSON parsing", async () => {
+  const { default: profileHandler } = await import("../api/account/profile.js");
+  const { default: deleteHandler } = await import("../api/account/delete.js");
+
+  const makeRes = () => {
+    const out = { statusCode: 200, headers: {}, body: null };
+    return {
+      out,
+      setHeader(k, v) { out.headers[k] = v; },
+      status(code) { out.statusCode = code; return this; },
+      json(payload) { out.body = payload; return this; },
+    };
+  };
+
+  // Malformed JSON in delete.js returns 400 rather than throwing 500
+  const badJsonRes = makeRes();
+  await deleteHandler({ method: "POST", headers: { authorization: "Bearer a.b.c" }, body: "{invalid" }, badJsonRes);
+  assert.equal(badJsonRes.out.statusCode, 400);
+  assert.equal(badJsonRes.out.body.error, "Invalid JSON request body.");
+
+  // Configured WORKOS_CLIENT_ID rejects mismatched caller client_id with 401
+  const prevClientId = process.env.WORKOS_CLIENT_ID;
+  process.env.WORKOS_CLIENT_ID = "client_01PRODVALID12345";
+  try {
+    const mismatchProfile = makeRes();
+    await profileHandler(
+      { method: "GET", headers: { authorization: "Bearer a.b.c", "x-workos-client-id": "client_01ATTACKER99999" } },
+      mismatchProfile
+    );
+    assert.equal(mismatchProfile.out.statusCode, 401);
+
+    const mismatchDelete = makeRes();
+    await deleteHandler(
+      { method: "POST", headers: { authorization: "Bearer a.b.c" }, body: { client_id: "client_01ATTACKER99999" } },
+      mismatchDelete
+    );
+    assert.equal(mismatchDelete.out.statusCode, 401);
+  } finally {
+    if (prevClientId === undefined) delete process.env.WORKOS_CLIENT_ID;
+    else process.env.WORKOS_CLIENT_ID = prevClientId;
+  }
+});

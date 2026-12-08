@@ -1,4 +1,5 @@
 import { estimatorConfig } from "./estimator-config";
+import { conversationUrl } from "./site-pages";
 import { createWebsiteScope } from "./website-scope";
 
 export function initializeWebsite(root: HTMLElement) {
@@ -243,7 +244,7 @@ export function initializeWebsite(root: HTMLElement) {
         config && config.settings
           ? String(config.settings.whatsappNumber || "")
           : "";
-      return number.replace(/\D/g, "");
+      return (number || conversationUrl).replace(/\D/g, "");
     }
 
     function whatsappText(name) {
@@ -320,6 +321,8 @@ export function initializeWebsite(root: HTMLElement) {
         whatsapp.classList.toggle("hidden", !number);
         if (number) {
           whatsapp.href = `https://wa.me/${number}?text=${encodeURIComponent(whatsappText(name))}`;
+          whatsapp.target = "_blank";
+          whatsapp.rel = "noopener noreferrer";
         }
       }
 
@@ -412,7 +415,7 @@ export function initializeWebsite(root: HTMLElement) {
   // Appears once the hero is scrolled past; steps aside near the quiz, the form, the closing band and the footer.
   function initStickyCta() {
     const bar = $("#sticky-cta");
-    const hero = $(".hero");
+    const hero = $(".hero, .founder-hero, .coaching-system, .programme, .journal, .faq");
     if (!bar || !("IntersectionObserver" in window)) {
       return;
     }
@@ -441,6 +444,7 @@ export function initializeWebsite(root: HTMLElement) {
     [
       "#timeline-estimator",
       "#start-journey",
+      ".not-found-section",
       ".closing",
       ".founder-mission",
       ".site-footer",

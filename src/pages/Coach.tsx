@@ -155,7 +155,7 @@ const Coach = () => (
           adapts to your life.
         </p>
         <p className="founder-mission-promise">
-          Weight loss is hard. Our committment is to make the journey easier for you.
+          Weight loss is hard. Our commitment is to make the journey easier for you.
         </p>
         <p className="founder-signoff">With understanding,</p>
         <p className="founder-signature">Akshat</p>

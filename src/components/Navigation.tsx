@@ -27,8 +27,9 @@ const Navigation = () => (
               <DropdownMenu.Content className="nav-programme-menu" align="start" alignOffset={-20} sideOffset={16}>
                 <DropdownMenu.Item asChild><Link to="/#certain-nutrition">Certain Nutrition</Link></DropdownMenu.Item>
                 <DropdownMenu.Item asChild><Link to="/#certain-360">Certain 360</Link></DropdownMenu.Item>
-                <DropdownMenu.Item asChild><Link to="/programme">How coaching works</Link></DropdownMenu.Item>
-                <DropdownMenu.Item asChild><Link to="/timeline">How long will it take me?</Link></DropdownMenu.Item>
+                <DropdownMenu.Item asChild><Link to="/programme">Programme overview</Link></DropdownMenu.Item>
+                <DropdownMenu.Item asChild><Link to="/how-it-works">How coaching works</Link></DropdownMenu.Item>
+                <DropdownMenu.Item asChild><Link to="/journal">Growth Journal</Link></DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Root>
           </li>
@@ -50,14 +51,17 @@ const Navigation = () => (
       </button>
     </div>
     <nav className="mobile-menu" id="mobile-menu" aria-label="Mobile" hidden>
-      <Link to="/#programme-introduction">Programmes</Link>
       <Link to="/#certain-nutrition">Certain Nutrition</Link>
       <Link to="/#certain-360">Certain 360</Link>
+      <NavLink to="/programme">Programme overview</NavLink>
+      <NavLink to="/how-it-works">How coaching works</NavLink>
+      <NavLink to="/journal">Growth Journal</NavLink>
       {navigationPages.map((page) => (
         <NavLink key={page.path} to={page.path}>
           {page.label}
         </NavLink>
       ))}
+      <NavLink to="/start-journey">Start your story</NavLink>
       <ConversationLink className="btn-ocean-lg" />
     </nav>
   </header>
