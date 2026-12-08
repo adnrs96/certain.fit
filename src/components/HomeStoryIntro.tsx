@@ -44,7 +44,7 @@ const HomeStoryIntro = () => (
     </div>
     <div className="container editorial-story" id="coaching-credentials" aria-labelledby="lived-experience-title">
       <div className="editorial-story-copy">
-        <h2 id="lived-experience-title">Built on lived experience.</h2>
+        <h2 id="lived-experience-title">Built on lived experience, Built by lifelong learners.</h2>
         <div className="showcase-body">
           <p>
             We help people restore their health, strengthen their physical
