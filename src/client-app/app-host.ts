@@ -12,6 +12,29 @@ export function publishNativeTargets(calories: number, protein: number) {
   if (isEmbeddedClient) bridge?.postMessage({ action: "targets", calories, protein });
 }
 
+export type NativeDayNutritionSummary = {
+  dayKey: string;
+  calories: number;
+  protein: number;
+  entriesCount: number;
+};
+
+export function publishNativeDailySummary(
+  dayKey: string,
+  caloriesLogged: number,
+  proteinLogged: number,
+  recentDays: NativeDayNutritionSummary[],
+) {
+  if (!isEmbeddedClient || !bridge) return;
+  bridge.postMessage({
+    action: "dailySummary",
+    dayKey,
+    caloriesLogged: Math.max(0, Math.round(caloriesLogged)),
+    proteinLogged: Math.max(0, Math.round(proteinLogged)),
+    recentDaysJson: JSON.stringify(recentDays),
+  });
+}
+
 export function publishNativeCoachWeek(monday: string | null) {
   if (isEmbeddedClient) bridge?.postMessage({ action: "coachWeek", monday });
 }

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, ClipboardList, Dumbbell, House, Utensils } from "lucide-react";
+import { ArrowLeft, ClipboardList, Dumbbell, House, Utensils } from "lucide-react";
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import type { HabitId } from "./content";
 import Home from "./Home";
@@ -8,7 +8,8 @@ import Programme, { type PhotoView } from "./Programme";
 import Workouts from "./Workouts";
 import { PageHeader } from "./shared";
 import { useDiary } from "./nutrition/use-diary";
-import { isEmbeddedClient, publishNativeTargets } from "./app-host";
+import { dayKey } from "./nutrition/model";
+import { isEmbeddedClient, publishNativeDailySummary, publishNativeTargets, type NativeDayNutritionSummary } from "./app-host";
 import "./client-app.css";
 import "./nutrition/nutrition.css";
 
@@ -44,12 +45,9 @@ function ClientLayout({ storageError }: { storageError: string | null }) {
     <div className={isEmbeddedClient ? "ca-app ca-app-native" : "ca-app"}>
       <a className="skip-link" href="#client-main">Skip to content</a>
       {!isEmbeddedClient && <><header className="ca-brand-bar">
-        <Link className="ca-brand" to="/app" aria-label="Certain client app home">
-          <span className="ca-brand-mark"><Activity aria-hidden="true" size={22} /></span>
-          <span>
-            <strong>CERTAIN</strong>
-            <small>CLIENT APP</small>
-          </span>
+        <Link className="ca-brand" to="/app" aria-label="CERTAIN Health, client app home">
+          <span className="ca-brand-script">Certain</span>
+          <span className="ca-brand-sub">HEALTH</span>
         </Link>
       </header>
       <div className="ca-sidebar">
@@ -79,9 +77,47 @@ export default function ClientApp() {
   const [checked, setChecked] = useState<HabitId[]>(["walk"]);
   const [photos, setPhotos] = useState<Partial<Record<PhotoView, File>>>({});
   const { diary, storageError, change } = useDiary();
+
+  // Hydrate coach/native prescribed targets passed down via embedded URL query parameters
+  useEffect(() => {
+    if (!isEmbeddedClient || storageError) return;
+    const params = new URLSearchParams(window.location.search);
+    const nativeCal = Number(params.get("calories") || "");
+    const nativePro = Number(params.get("protein") || "");
+    if (
+      Number.isInteger(nativeCal) && nativeCal >= 800 && nativeCal <= 8000 &&
+      Number.isInteger(nativePro) && nativePro >= 30 && nativePro <= 500 &&
+      (diary.targets.calories !== nativeCal || diary.targets.protein !== nativePro)
+    ) {
+      change((current) => ({ ...current, targets: { calories: nativeCal, protein: nativePro } }));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!storageError) publishNativeTargets(diary.targets.calories, diary.targets.protein);
   }, [diary.targets.calories, diary.targets.protein, storageError]);
+
+  useEffect(() => {
+    if (storageError || !isEmbeddedClient) return;
+    const today = dayKey();
+    const todayEntries = diary.days[today]?.entries ?? [];
+    const todayCalories = todayEntries.reduce((sum, e) => sum + (e.nutrients.calories || 0), 0);
+    const todayProtein = todayEntries.reduce((sum, e) => sum + (e.nutrients.protein || 0), 0);
+
+    const sortedDays = Object.keys(diary.days).sort().slice(-14);
+    const recent: NativeDayNutritionSummary[] = sortedDays.map((dk) => {
+      const entries = diary.days[dk]?.entries ?? [];
+      return {
+        dayKey: dk,
+        calories: Math.round(entries.reduce((s, e) => s + (e.nutrients.calories || 0), 0)),
+        protein: Math.round(entries.reduce((s, e) => s + (e.nutrients.protein || 0), 0)),
+        entriesCount: entries.length,
+      };
+    }).filter((d) => d.entriesCount > 0);
+
+    publishNativeDailySummary(today, todayCalories, todayProtein, recent);
+  }, [diary.days, storageError]);
 
   function toggleHabit(id: HabitId) {
     setChecked((previous) => previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id]);

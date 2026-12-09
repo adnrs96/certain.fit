@@ -40,8 +40,33 @@
   background: var(--ca-rail);
 }
 
-.ca-brand { display: flex; align-items: center; gap: 11px; }
-.ca-brand-mark, .ca-icon {
+.ca-brand {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1;
+  color: var(--ca-text);
+  text-decoration: none;
+}
+.ca-brand-script {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+.ca-brand-sub {
+  align-self: center;
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+  color: var(--ca-accent);
+  text-align: center;
+}
+.ca-icon {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -51,10 +76,6 @@
   background: var(--ca-raised);
   color: var(--ca-accent);
 }
-.ca-brand-mark { background: var(--ca-accent); color: var(--ca-on-accent); }
-.ca-brand strong, .ca-brand small { display: block; line-height: 1.4; }
-.ca-brand strong { font-size: 15px; font-weight: 800; letter-spacing: 0.13em; }
-.ca-brand small { color: var(--ca-muted); font-size: 10px; font-weight: 700; letter-spacing: 0.15em; }
 
 .ca-sidebar {
   grid-area: sidebar;

@@ -86,16 +86,32 @@ CREATE TABLE IF NOT EXISTS public.app_weekly_checkins (
   adherence_score     INTEGER NOT NULL CHECK (adherence_score BETWEEN 1 AND 10),
   sleep_and_energy    TEXT,
   wins_and_obstacles  TEXT,
+  metrics_snapshot    JSONB,
   synced_to_crm_at    TIMESTAMPTZ,
   created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.app_weekly_checkins
+  ADD COLUMN IF NOT EXISTS metrics_snapshot JSONB;
+
 CREATE INDEX IF NOT EXISTS ix_app_weekly_checkins_user
   ON public.app_weekly_checkins(workos_user_id, created_at DESC);
 
--- 6. Strict Row-Level Security: block all direct browser/anon access.
+-- 6. Live Client App Telemetry & Cloud Backup (Workouts, Weight/Measurements, Nutrition)
+CREATE TABLE IF NOT EXISTS public.app_client_telemetry (
+  workos_user_id      TEXT PRIMARY KEY REFERENCES public.app_clients(workos_user_id) ON DELETE CASCADE,
+  summary_json        JSONB NOT NULL DEFAULT '{}'::jsonb,
+  workouts_json       JSONB NOT NULL DEFAULT '[]'::jsonb,
+  measurements_json   JSONB NOT NULL DEFAULT '[]'::jsonb,
+  nutrition_days_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+  backup_snapshot     TEXT,
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 7. Strict Row-Level Security: block all direct browser/anon access.
 -- Only server-side API routes verifying WorkOS RS256 JWTs access tables via service_role.
 ALTER TABLE public.app_clients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_blood_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_consultation_leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_weekly_checkins ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.app_client_telemetry ENABLE ROW LEVEL SECURITY;

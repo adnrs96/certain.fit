@@ -419,11 +419,15 @@ export default async function handler(req, res) {
       return res.status(200).json({ saved: true });
     }
 
-    // 9. POST /api/mobile/checkins (Saves Paid-user weekly check-ins!)
+    // 9. POST /api/mobile/checkins (Saves Paid-user weekly check-ins + auto-filled metrics!)
     if (route === "checkins" && req.method === "POST") {
       const body = parseJsonBody(req);
       const score = Math.min(10, Math.max(1, Math.round(Number(body.adherence_score || 8))));
       await ensureClientRow(sb, identity);
+      const metricsSnapshot =
+        body.metrics_snapshot && typeof body.metrics_snapshot === "object"
+          ? body.metrics_snapshot
+          : null;
       await sbRest(sb, "app_weekly_checkins", {
         method: "POST",
         body: {
@@ -431,9 +435,61 @@ export default async function handler(req, res) {
           adherence_score: score,
           sleep_and_energy: String(body.sleep_and_energy || "").trim().slice(0, 1000) || null,
           wins_and_obstacles: String(body.wins_and_obstacles || "").trim().slice(0, 1500) || null,
+          metrics_snapshot: metricsSnapshot,
         },
       });
       return res.status(200).json({ saved: true });
+    }
+
+    // 10. POST / GET /api/mobile/sync/telemetry (Workouts, Weight, Nutrition & Cloud Backup)
+    if (route === "sync/telemetry" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      await ensureClientRow(sb, identity);
+
+      const summaryJson =
+        body.summary && typeof body.summary === "object" ? body.summary : {};
+      const workoutsJson = Array.isArray(body.workouts) ? body.workouts.slice(0, 40) : [];
+      const measurementsJson = Array.isArray(body.measurements) ? body.measurements.slice(0, 120) : [];
+      const nutritionDaysJson = Array.isArray(body.nutrition_days) ? body.nutrition_days.slice(0, 30) : [];
+      const rawBackup = typeof body.backup_snapshot === "string" ? body.backup_snapshot : null;
+      const safeBackup = rawBackup && rawBackup.length <= 2_000_000 ? rawBackup : null;
+
+      const payload = {
+        workos_user_id: identity.workosUserId,
+        summary_json: summaryJson,
+        workouts_json: workoutsJson,
+        measurements_json: measurementsJson,
+        nutrition_days_json: nutritionDaysJson,
+        updated_at: new Date().toISOString(),
+      };
+      if (safeBackup !== null) {
+        payload.backup_snapshot = safeBackup;
+      }
+
+      await sbRest(sb, "app_client_telemetry?on_conflict=workos_user_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: payload,
+      });
+
+      return res.status(200).json({ synced: true, updated_at: payload.updated_at });
+    }
+
+    if (route === "sync/telemetry" && req.method === "GET") {
+      const rows = await sbRest(
+        sb,
+        `app_client_telemetry?workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}&limit=1`
+      );
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return res.status(200).json({ has_backup: false });
+      }
+      const row = rows[0];
+      return res.status(200).json({
+        has_backup: Boolean(row.backup_snapshot),
+        updated_at: row.updated_at,
+        backup_snapshot: row.backup_snapshot || null,
+        nutrition_days: row.nutrition_days_json || [],
+      });
     }
 
     return res.status(404).json({ error: "Unknown mobile endpoint." });
