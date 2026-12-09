@@ -37,10 +37,14 @@ test("client app, unknown pages and 404 HTML do not inherit homepage indexing", 
     assert.ok(!head.includes("seo-structured-data"));
   }
   for (const file of ["app", "404"]) {
-    const html = await readFile(new URL(`../dist/${file}.html`, import.meta.url), "utf8");
+    const html = await readFile(new URL(`../dist/${file}.html`, import.meta.url), import.meta.url ? "utf8" : "utf8");
     assert.ok(html.includes('content="noindex, follow"'));
     assert.ok(!html.includes('rel="canonical"'));
   }
+  const appHtml = await readFile(new URL("../dist/app.html", import.meta.url), "utf8");
+  assert.ok(appHtml.includes("maximum-scale=1.0") && appHtml.includes("user-scalable=no"), "app.html must lock pinch-to-zoom viewport");
+  assert.ok(appHtml.includes("box-sizing: border-box") && appHtml.includes("touch-action: pan-y"), "app.html must lock native box-sizing and vertical pan");
+  assert.ok(!appHtml.includes(">Skip to content<"), "app.html shell must never prerender visible Skip to content");
 });
 
 test("the sitemap contains only the canonical public routes and is advertised in robots", async () => {

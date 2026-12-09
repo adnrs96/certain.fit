@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=certain-editorial" />
     <!-- seo-head:start -->
@@ -13,7 +13,26 @@
     <!-- seo-head:end -->
     <meta name="theme-color" content="#0A0A0A" />
     <style>
-      html, body { background: #0A0A0A; color: #F7F5F2; margin: 0; }
+      *, *::before, *::after { box-sizing: border-box; }
+      [hidden], .hidden { display: none !important; }
+      html, body {
+        background: #0A0A0A;
+        color: #F7F5F2;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        overscroll-behavior-x: none;
+        touch-action: pan-y;
+        -webkit-text-size-adjust: 100%;
+        -webkit-font-smoothing: antialiased;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      img, svg { max-width: 100%; }
+      button, input, select, textarea { font: inherit; }
     </style>
   </head>
   <body>

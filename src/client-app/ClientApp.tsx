@@ -43,8 +43,8 @@ function ClientLayout({ storageError }: { storageError: string | null }) {
 
   return (
     <div className={isEmbeddedClient ? "ca-app ca-app-native" : "ca-app"}>
-      <a className="skip-link" href="#client-main">Skip to content</a>
-      {!isEmbeddedClient && <><header className="ca-brand-bar">
+      {!isEmbeddedClient && <><a className="skip-link" href="#client-main">Skip to content</a>
+      <header className="ca-brand-bar">
         <Link className="ca-brand" to="/app" aria-label="CERTAIN Health, client app home">
           <span className="ca-brand-script">Certain</span>
           <span className="ca-brand-sub">HEALTH</span>
