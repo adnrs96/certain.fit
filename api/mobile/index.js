@@ -139,6 +139,12 @@ async function ensureClientRow(sb, identity) {
   return inserted?.[0];
 }
 
+function toFiniteNumberOrNull(val) {
+  if (val === null || val === undefined || val === "") return null;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : null;
+}
+
 async function buildOnboardingState(sb, clientRow) {
   const uid = encodeURIComponent(clientRow.workos_user_id);
   const reports =
@@ -153,19 +159,41 @@ async function buildOnboardingState(sb, clientRow) {
   else if (reports.length > 0) bloodStatus = "uploaded_pending_review";
   else if (clientRow.blood_report_deferred) bloodStatus = "deferred";
 
+  const planObj = clientRow.plan_json || null;
+  const targetWeightKg =
+    toFiniteNumberOrNull(clientRow.target_weight_kg) ??
+    toFiniteNumberOrNull(planObj?.target_weight_kg);
+  const startWeightKg = toFiniteNumberOrNull(clientRow.start_weight_kg);
+
   return {
     configured: true,
+    updated_at: clientRow.updated_at || null,
     tier: clientRow.tier || "free",
     coach_directive: clientRow.coach_directive || null,
     targets: {
       calories: clientRow.calorie_target ?? null,
       protein: clientRow.protein_target ?? null,
-      steps: clientRow.step_target || 7500,
+      steps: clientRow.step_target ?? 7500,
+      target_weight_kg: targetWeightKg,
+      start_weight_kg: startWeightKg,
+    },
+    profile: {
+      name: clientRow.name || null,
+      phone: clientRow.phone || null,
+      start_weight_kg: startWeightKg,
+      target_weight_kg: targetWeightKg,
+      height_ft: clientRow.height_ft ?? null,
+      height_in: clientRow.height_in ?? null,
+      baseline_age_years: clientRow.baseline_age_years ?? null,
+      primary_goal: clientRow.primary_goal || null,
+      dietary_preference: clientRow.dietary_preference || null,
+      eating_context: clientRow.eating_context || null,
+      medical_notes: clientRow.medical_notes || null,
     },
     checklist: {
       baseline_completed: Boolean(clientRow.baseline_completed),
       blood_report_status: bloodStatus,
-      plan_ready: Boolean(clientRow.plan_ready || clientRow.plan_json),
+      plan_ready: Boolean(clientRow.plan_ready || planObj),
     },
     reports: reports.map((r) => ({
       id: r.id,
@@ -175,7 +203,7 @@ async function buildOnboardingState(sb, clientRow) {
       confirmed: Boolean(r.confirmed_by_coach),
       created_at: String(r.created_at || "").slice(0, 10),
     })),
-    plan: clientRow.plan_json || null,
+    plan: planObj,
   };
 }
 
@@ -190,7 +218,8 @@ function parseJsonBody(req) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
 
   const urlObj = new URL(req.url || "/", "https://www.certain.fit");
   const route = (

@@ -74,28 +74,59 @@ function ClientLayout({ storageError }: { storageError: string | null }) {
 }
 
 export default function ClientApp() {
+  const location = useLocation();
   const [checked, setChecked] = useState<HabitId[]>(["walk"]);
   const [photos, setPhotos] = useState<Partial<Record<PhotoView, File>>>({});
   const { diary, storageError, change } = useDiary();
 
-  // Hydrate coach/native prescribed targets passed down via embedded URL query parameters
+  // Hydrate coach/native prescribed targets passed down via embedded URL query parameters or live native JS bridge
   useEffect(() => {
     if (!isEmbeddedClient || storageError) return;
-    const params = new URLSearchParams(window.location.search);
+    const applyTargets = (cal: number, pro: number) => {
+      if (
+        Number.isInteger(cal) && cal >= 800 && cal <= 10000 &&
+        Number.isInteger(pro) && pro >= 25 && pro <= 1000
+      ) {
+        change((current) => {
+          if (current.targets.calories === cal && current.targets.protein === pro) return current;
+          return { ...current, targets: { calories: cal, protein: pro } };
+        });
+      }
+    };
+
+    const params = new URLSearchParams(location.search || window.location.search);
     const nativeCal = Number(params.get("calories") || "");
     const nativePro = Number(params.get("protein") || "");
-    if (
-      Number.isInteger(nativeCal) && nativeCal >= 800 && nativeCal <= 8000 &&
-      Number.isInteger(nativePro) && nativePro >= 30 && nativePro <= 500 &&
-      (diary.targets.calories !== nativeCal || diary.targets.protein !== nativePro)
-    ) {
-      change((current) => ({ ...current, targets: { calories: nativeCal, protein: nativePro } }));
+    if (nativeCal && nativePro) {
+      applyTargets(nativeCal, nativePro);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+    const onNativeTargets = (event: Event) => {
+      const detail = (event as CustomEvent<{ calories?: number; protein?: number }>).detail;
+      if (detail && typeof detail.calories === "number" && typeof detail.protein === "number") {
+        applyTargets(Math.round(detail.calories), Math.round(detail.protein));
+      }
+    };
+    window.addEventListener("certain:native-targets", onNativeTargets);
+    return () => window.removeEventListener("certain:native-targets", onNativeTargets);
+  }, [change, location.search, storageError]);
 
   useEffect(() => {
-    if (!storageError) publishNativeTargets(diary.targets.calories, diary.targets.protein);
+    if (storageError) return;
+    if (isEmbeddedClient) {
+      const params = new URLSearchParams(window.location.search);
+      const urlCal = Number(params.get("calories") || "");
+      const urlPro = Number(params.get("protein") || "");
+      // Avoid echoing stale localStorage targets back over native prescribed targets during initial hydration
+      if (
+        Number.isInteger(urlCal) && urlCal >= 800 && urlCal <= 10000 &&
+        Number.isInteger(urlPro) && urlPro >= 25 && urlPro <= 1000 &&
+        (diary.targets.calories !== urlCal || diary.targets.protein !== urlPro)
+      ) {
+        return;
+      }
+    }
+    publishNativeTargets(diary.targets.calories, diary.targets.protein);
   }, [diary.targets.calories, diary.targets.protein, storageError]);
 
   useEffect(() => {
