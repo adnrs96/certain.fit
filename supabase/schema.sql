@@ -108,10 +108,26 @@ CREATE TABLE IF NOT EXISTS public.app_client_telemetry (
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 7. Strict Row-Level Security: block all direct browser/anon access.
+-- 7. Daily Quick Check-Ins (1 unique row per user per day, editable in place)
+CREATE TABLE IF NOT EXISTS public.checkins (
+  workos_user_id  TEXT NOT NULL REFERENCES public.app_clients(workos_user_id) ON DELETE CASCADE,
+  checkin_date    DATE NOT NULL,
+  weight_kg       NUMERIC(5, 2) NOT NULL CHECK (weight_kg >= 20 AND weight_kg <= 400),
+  display_weight  NUMERIC(6, 2) NOT NULL CHECK (display_weight >= 20 AND display_weight <= 900),
+  weight_unit     TEXT NOT NULL DEFAULT 'kg' CHECK (weight_unit IN ('kg', 'lbs')),
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (workos_user_id, checkin_date)
+);
+
+CREATE INDEX IF NOT EXISTS ix_checkins_user_date_desc
+  ON public.checkins(workos_user_id, checkin_date DESC);
+
+-- 8. Strict Row-Level Security: block all direct browser/anon access.
 -- Only server-side API routes verifying WorkOS RS256 JWTs access tables via service_role.
 ALTER TABLE public.app_clients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_blood_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_consultation_leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_weekly_checkins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_client_telemetry ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.checkins ENABLE ROW LEVEL SECURITY;

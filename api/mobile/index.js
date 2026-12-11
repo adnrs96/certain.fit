@@ -153,6 +153,17 @@ async function buildOnboardingState(sb, clientRow) {
       `app_blood_reports?workos_user_id=eq.${uid}&upload_status=eq.uploaded&order=created_at.desc`
     )) || [];
 
+  let dailyCheckins = [];
+  try {
+    dailyCheckins =
+      (await sbRest(
+        sb,
+        `checkins?workos_user_id=eq.${uid}&order=checkin_date.desc&limit=90`
+      )) || [];
+  } catch {
+    dailyCheckins = [];
+  }
+
   const anyConfirmed = reports.some((r) => r.confirmed_by_coach === true);
   let bloodStatus = "none";
   if (anyConfirmed) bloodStatus = "confirmed";
@@ -202,6 +213,13 @@ async function buildOnboardingState(sb, clientRow) {
       size_bytes: r.size_bytes,
       confirmed: Boolean(r.confirmed_by_coach),
       created_at: String(r.created_at || "").slice(0, 10),
+    })),
+    daily_checkins: dailyCheckins.map((c) => ({
+      checkin_date: String(c.checkin_date || "").slice(0, 10),
+      weight_kg: Number(c.weight_kg),
+      display_weight: Number(c.display_weight ?? c.weight_kg),
+      weight_unit: c.weight_unit === "lbs" ? "lbs" : "kg",
+      updated_at: c.updated_at || null,
     })),
     plan: planObj,
   };
@@ -470,7 +488,79 @@ export default async function handler(req, res) {
       return res.status(200).json({ saved: true });
     }
 
-    // 10. POST / GET /api/mobile/sync/telemetry (Workouts, Weight, Nutrition & Cloud Backup)
+    // 10. PUT / POST / GET /api/mobile/daily-checkin (1 unique row per user per day in public.checkins, editable in place)
+    if (route === "daily-checkin" && req.method === "GET") {
+      const uid = encodeURIComponent(identity.workosUserId);
+      const rows =
+        (await sbRest(sb, `checkins?workos_user_id=eq.${uid}&order=checkin_date.desc&limit=90`)) || [];
+      return res.status(200).json({
+        daily_checkins: rows.map((c) => ({
+          checkin_date: String(c.checkin_date || "").slice(0, 10),
+          weight_kg: Number(c.weight_kg),
+          display_weight: Number(c.display_weight ?? c.weight_kg),
+          weight_unit: c.weight_unit === "lbs" ? "lbs" : "kg",
+          updated_at: c.updated_at || null,
+        })),
+      });
+    }
+
+    if (route === "daily-checkin" && (req.method === "PUT" || req.method === "POST")) {
+      const body = parseJsonBody(req);
+      await ensureClientRow(sb, identity);
+
+      const rawDate = String(body.checkin_date || new Date().toISOString().slice(0, 10)).trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate) || Number.isNaN(Date.parse(`${rawDate}T00:00:00Z`))) {
+        return res.status(400).json({ error: "Invalid checkin_date (expected YYYY-MM-DD)." });
+      }
+
+      const unit = String(body.weight_unit || "kg").toLowerCase() === "lbs" ? "lbs" : "kg";
+      const rawWeight = Number(body.weight);
+      if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
+        return res.status(400).json({ error: "Enter a valid weight." });
+      }
+
+      const weightKg = Math.round((unit === "lbs" ? rawWeight / 2.20462262 : rawWeight) * 100) / 100;
+      const displayWeight = Math.round(rawWeight * 100) / 100;
+      if (weightKg < 20 || weightKg > 400) {
+        return res.status(400).json({ error: "Weight must be between 20 kg and 400 kg (44–880 lbs)." });
+      }
+
+      const nowIso = new Date().toISOString();
+      const upserted = await sbRest(sb, "checkins?on_conflict=workos_user_id,checkin_date", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: {
+          workos_user_id: identity.workosUserId,
+          checkin_date: rawDate,
+          weight_kg: weightKg,
+          display_weight: displayWeight,
+          weight_unit: unit,
+          updated_at: nowIso,
+        },
+      });
+
+      const saved = upserted?.[0] || {
+        workos_user_id: identity.workosUserId,
+        checkin_date: rawDate,
+        weight_kg: weightKg,
+        display_weight: displayWeight,
+        weight_unit: unit,
+        updated_at: nowIso,
+      };
+
+      return res.status(200).json({
+        saved: true,
+        checkin: {
+          checkin_date: String(saved.checkin_date || rawDate).slice(0, 10),
+          weight_kg: Number(saved.weight_kg),
+          display_weight: Number(saved.display_weight ?? displayWeight),
+          weight_unit: saved.weight_unit === "lbs" ? "lbs" : "kg",
+          updated_at: saved.updated_at || nowIso,
+        },
+      });
+    }
+
+    // 11. POST / GET /api/mobile/sync/telemetry (Workouts, Weight, Nutrition & Cloud Backup)
     if (route === "sync/telemetry" && req.method === "POST") {
       const body = parseJsonBody(req);
       await ensureClientRow(sb, identity);
