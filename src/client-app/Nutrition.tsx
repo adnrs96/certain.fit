@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowDownRight, Barcode, BookOpen, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Coffee, Flame, Leaf, Plus, SlidersHorizontal, Soup, Sun, Utensils } from "lucide-react";
+import { ArrowDownRight, Barcode, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Coffee, Flame, Leaf, Plus, SlidersHorizontal, Soup, Sun } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { loadCatalog } from "./nutrition/catalog";
@@ -103,7 +103,7 @@ function NutrientBreakdown({ diary, day, entries }: { diary: Diary; day: string;
         <h2>Micronutrient trends</h2>
         {lows.length > 0 ? <p className="nt-notice" role="status">{lows.length} {lows.length === 1 ? "nutrient is" : "nutrients are"} trending low in your food log.</p>
           : anyAverage ? <p className="nt-muted">No low trends in nutrients with enough data.</p>
-            : <p className="nt-muted">Mark at least {minimumCompleteDays} days complete to see trends. We skip days with missing values for that nutrient.</p>}
+            : <p className="nt-muted">Log food on at least {minimumCompleteDays} days to see trends. We skip days with missing values for that nutrient.</p>}
         <div className="nt-trend-list">
           {metrics.map((metric) => (
             <details className="nt-disclosure" key={metric.key}>
@@ -112,11 +112,11 @@ function NutrientBreakdown({ diary, day, entries }: { diary: Diary; day: string;
                 <span>{metric.average === undefined ? "Not enough data" : `${number(metric.average, 2)} ${nutrientInfo[metric.key].unit}/day`} <ChevronRight size={15} aria-hidden="true" /></span>
               </summary>
               <p>{metric.why}</p>
-              <p className="nt-muted">Reference: {number(metric.reference, 2)} {nutrientInfo[metric.key].unit}/day · {metric.observations} complete days with values. <a href={metric.source} target="_blank" rel="noreferrer">NIH fact sheet</a></p>
+              <p className="nt-muted">Reference: {number(metric.reference, 2)} {nutrientInfo[metric.key].unit}/day · {metric.observations} logged days with values. <a href={metric.source} target="_blank" rel="noreferrer">NIH fact sheet</a></p>
             </details>
           ))}
         </div>
-        <p className="nt-muted">{completedDays} of {trendWindow} days marked complete. “Low” means an average below {Math.round(lowThreshold * 100)}% of the <a href={dailyValuesUrl} target="_blank" rel="noreferrer">FDA Daily Value</a> across at least {minimumCompleteDays} days with data. This is a general food-log signal, not a diagnosis or a personal requirement.</p>
+        <p className="nt-muted">{completedDays} of {trendWindow} days logged. “Low” means an average below {Math.round(lowThreshold * 100)}% of the <a href={dailyValuesUrl} target="_blank" rel="noreferrer">FDA Daily Value</a> across at least {minimumCompleteDays} days with data. This is a general food-log signal, not a diagnosis or a personal requirement.</p>
       </section>
     </div>
   );
@@ -177,18 +177,6 @@ export default function Nutrition({ diary, changeDiary }: Props) {
     const result = changeDiary((current) => withEntry(current, day, entry));
     if (!result) setStatus(`${entry.name} added to ${entry.slot.toLowerCase()}.`);
     return result;
-  }
-
-  function toggleComplete() {
-    const result = changeDiary((current) => {
-      const saved = current.days[day] ?? blankDay;
-      return { ...current, days: { ...current.days, [day]: { ...saved, complete: !saved.complete } } };
-    });
-    if (result) setError(result);
-    else {
-      setError("");
-      setStatus(data.complete ? "Day reopened." : "Day marked complete. Its reported nutrients can count towards trends.");
-    }
   }
 
   return (
@@ -261,11 +249,6 @@ export default function Nutrition({ diary, changeDiary }: Props) {
               </section>
             );
           })}
-        </div>
-        <div className="nt-end">
-          <button className="nt-chip" type="button" disabled={!data.entries.length || day > today} onClick={toggleComplete}><CircleCheck size={17} aria-hidden="true" /> {data.complete ? "Reopen day" : "Mark day complete"}</button>
-          <p className="nt-muted">{data.complete ? "Complete · included in nutrient trends when data is available." :
-            day > today ? "Future entries don’t count towards trends." : "Mark it complete after you’ve logged the whole day."}</p>
         </div>
         <p className="nt-muted nt-local-note">Your diary is saved on this device.</p>
       </>}

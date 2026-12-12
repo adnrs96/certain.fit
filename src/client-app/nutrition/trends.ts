@@ -29,8 +29,8 @@ export const lowThreshold = 0.75;
 
 export function nutrientTrends(days: Diary["days"], end: string) {
   const completed = Array.from({ length: trendWindow }, (_, index) => days[daysFrom(end, -index)])
-    .filter((day) => day?.complete && day.entries.length)
-    .map((day) => sumNutrients(day.entries.map((entry) => entry.nutrients)));
+    .filter((day) => Boolean(day?.entries.length))
+    .map((day) => sumNutrients(day!.entries.map((entry) => entry.nutrients)));
 
   return {
     completedDays: completed.length,

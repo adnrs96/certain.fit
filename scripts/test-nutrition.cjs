@@ -49,18 +49,17 @@ test("recipe nutrition respects yield and serving count without inventing unknow
   assert.deepEqual(sumNutrients([{ calories: 0, iron: 0 }]), { calories: 0, iron: 0 });
 });
 
-test("trends exclude unmarked, incomplete and out-of-window days and never diagnose missing labels", () => {
+test("trends evaluate logged days within the 7-day window and never diagnose missing labels", () => {
   const end = "2026-12-01";
   const days = {};
-  const add = (offset, complete, nutrients) => {
-    days[daysFrom(end, offset)] = { complete, entries: [{ nutrients }] };
+  const add = (offset, nutrients) => {
+    days[daysFrom(end, offset)] = { complete: false, entries: [{ nutrients }] };
   };
-  for (let i = 0; i < 3; i++) add(-i, true, { calories: 1600, iron: 2, vitaminC: 100 });
-  add(-3, false, { calories: 1600, iron: 1 });
-  add(-5, true, { calories: 1500 });
-  add(-7, true, { calories: 1600, iron: 0 });
+  for (let i = 0; i < 3; i++) add(-i, { calories: 1600, iron: 2, vitaminC: 100 });
+  add(-5, { calories: 1500 });
+  add(-7, { calories: 1600, iron: 0 });
   assert.equal(nutrientTrends(days, end).metrics.find(({ key }) => key === "iron").low, false);
-  add(-3, true, { calories: 1600, iron: 2, vitaminC: 100 });
+  add(-3, { calories: 1600, iron: 2, vitaminC: 100 });
   const result = nutrientTrends(days, end);
   assert.equal(result.completedDays, 5);
   assert.deepEqual(result.metrics.filter(({ low }) => low).map(({ key }) => key), ["iron"]);
