@@ -335,25 +335,6 @@ export default async function handler(req, res) {
         }
       );
 
-      const rawDate = String(body.checkin_date || nowIso.slice(0, 10)).trim();
-      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : nowIso.slice(0, 10);
-      try {
-        await sbRest(sb, "checkins?on_conflict=workos_user_id,checkin_date", {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: {
-            workos_user_id: identity.workosUserId,
-            checkin_date: validDate,
-            weight_kg: weightKg,
-            display_weight: displayWeight,
-            weight_unit: unit,
-            updated_at: nowIso,
-          },
-        });
-      } catch {
-        // Non-fatal if checkins table unavailable in partial test mocks
-      }
-
       const finalClient = updatedRows?.[0] || { ...existingRow, ...patch };
       return res.status(200).json(await buildOnboardingState(sb, finalClient));
     }

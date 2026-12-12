@@ -9,6 +9,52 @@
     "verifiedOn": "2026-12-06",
     "usage": "Freely licensed illustrative artwork rendered through Certain's actual iOS Adaptive Appearance screenshot fixture. Not actual album artwork."
   },
+  "themeLandscapes": {
+    "ember": {
+      "title": "Mountain Ranges during Orange Sunset",
+      "photographer": "Rohit Gangwar",
+      "source": "https://www.pexels.com/photo/mountain-ranges-during-orange-sunset-904269/",
+      "licence": "Pexels License"
+    },
+    "glacier": {
+      "title": "Blue Landscape of Glacier at Dusk and Overcast",
+      "source": "https://www.pexels.com/photo/blue-landscape-of-glacier-at-dusk-and-overcast-6328905/",
+      "licence": "Pexels License"
+    },
+    "orchid": {
+      "title": "Mountains During Sunset",
+      "photographer": "Turbulent Imagery",
+      "source": "https://www.pexels.com/photo/mountains-during-sunset-7433714/",
+      "licence": "Pexels License"
+    },
+    "grove": {
+      "title": "Misty Pine Forest with Mountain Backdrop",
+      "source": "https://www.pexels.com/photo/misty-pine-forest-with-mountain-backdrop-36100143/",
+      "licence": "Pexels License"
+    },
+    "crimson": {
+      "title": "Vibrant Red Fall Leaves on a Forest Path",
+      "source": "https://www.pexels.com/photo/vibrant-red-fall-leaves-on-a-forest-path-34292538/",
+      "licence": "Pexels License"
+    },
+    "gold": {
+      "title": "Yellow Tulip Field",
+      "photographer": "Zeynep Şahin",
+      "source": "https://www.pexels.com/photo/yellow-tulip-field-14396442/",
+      "licence": "Pexels License"
+    },
+    "cobalt": {
+      "title": "Deep Blue Ocean Waves in Sunlight",
+      "photographer": "Larbigno",
+      "source": "https://www.pexels.com/photo/deep-blue-ocean-waves-in-sunlight-39064329/",
+      "licence": "Pexels License"
+    },
+    "rose": {
+      "title": "Pink Garden Rose with Dew on Dark Leaves",
+      "source": "https://www.pexels.com/photo/pink-garden-rose-with-dew-on-dark-leaves-32433828/",
+      "licence": "Pexels License"
+    }
+  },
   "exampleData": {
     "nutrition": "Synthetic meals using nutrient values from the application's bundled food catalogue.",
     "workouts": "Synthetic weights, reps and completed sets entered in an isolated iOS workout store."
