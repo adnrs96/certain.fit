@@ -229,6 +229,8 @@ async function buildOnboardingState(sb, clientRow) {
   else if (clientRow.blood_report_deferred) bloodStatus = "deferred";
 
   const planObj = clientRow.plan_json || null;
+  const coachPlanOnly = planObj && typeof planObj.title === "string" ? planObj : null;
+  const macroTargetsObj = planObj?.macro_targets || null;
   const targetWeightKg =
     toFiniteNumberOrNull(clientRow.target_weight_kg) ??
     toFiniteNumberOrNull(planObj?.target_weight_kg);
@@ -239,12 +241,13 @@ async function buildOnboardingState(sb, clientRow) {
     updated_at: clientRow.updated_at || null,
     tier: clientRow.tier || "free",
     coach_directive: clientRow.coach_directive || null,
+    macro_targets: macroTargetsObj,
     targets: {
-      calories: clientRow.calorie_target ?? planObj?.macro_targets?.calories ?? null,
-      protein: clientRow.protein_target ?? planObj?.macro_targets?.protein_g ?? null,
-      fat: clientRow.fat_target ?? planObj?.macro_targets?.fat_g ?? null,
-      carbs: clientRow.carbs_target ?? planObj?.macro_targets?.carbs_g ?? null,
-      fat_pct: planObj?.macro_targets?.fat_pct ?? null,
+      calories: clientRow.calorie_target ?? macroTargetsObj?.calories ?? null,
+      protein: clientRow.protein_target ?? macroTargetsObj?.protein_g ?? null,
+      fat: clientRow.fat_target ?? macroTargetsObj?.fat_g ?? null,
+      carbs: clientRow.carbs_target ?? macroTargetsObj?.carbs_g ?? null,
+      fat_pct: macroTargetsObj?.fat_pct ?? null,
       steps: clientRow.step_target ?? 7500,
       target_weight_kg: targetWeightKg,
       start_weight_kg: startWeightKg,
@@ -271,7 +274,7 @@ async function buildOnboardingState(sb, clientRow) {
     checklist: {
       baseline_completed: Boolean(clientRow.baseline_completed),
       blood_report_status: bloodStatus,
-      plan_ready: Boolean(clientRow.plan_ready || planObj),
+      plan_ready: Boolean(clientRow.plan_ready || coachPlanOnly),
     },
     reports: reports.map((r) => ({
       id: r.id,
@@ -309,7 +312,7 @@ async function buildOnboardingState(sb, clientRow) {
         created_at: w.created_at || null,
       };
     }),
-    plan: planObj,
+    plan: coachPlanOnly,
   };
 }
 
@@ -406,6 +409,14 @@ export default async function handler(req, res) {
       if (existingRow?.start_weight_kg == null) {
         patch.start_weight_kg = Math.round(weightKg * 10) / 10;
       }
+      if (body.height_ft !== undefined && body.height_in !== undefined) {
+        const hft = Math.round(Number(body.height_ft));
+        const hin = Math.round(Number(body.height_in));
+        if (Number.isInteger(hft) && hft >= 3 && hft <= 8 && Number.isInteger(hin) && hin >= 0 && hin <= 11) {
+          patch.height_ft = hft;
+          patch.height_in = hin;
+        }
+      }
 
       const updatedRows = await sbRest(
         sb,
@@ -417,6 +428,91 @@ export default async function handler(req, res) {
         }
       );
 
+      const finalClient = updatedRows?.[0] || { ...existingRow, ...patch };
+      return res.status(200).json(await buildOnboardingState(sb, finalClient));
+    }
+
+    // 2c. POST /api/mobile/onboarding/macro-targets (Saves Free-member calculated/edited calorie_target, protein_target & plan_json.macro_targets)
+    if (route === "onboarding/macro-targets" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      const existingRow = await ensureClientRow(sb, identity);
+      const rawMacro = body.macro_targets && typeof body.macro_targets === "object" ? body.macro_targets : body;
+
+      const calories = Math.round(Number(body.calorie_target ?? rawMacro.calories));
+      const proteinG = Math.round(Number(body.protein_target ?? rawMacro.protein_g));
+      if (!Number.isFinite(calories) || calories < 800 || calories > 10000) {
+        return res.status(400).json({ error: "Calories must be between 800 and 10000 kcal." });
+      }
+      if (!Number.isFinite(proteinG) || proteinG < 25 || proteinG > 500) {
+        return res.status(400).json({ error: "Protein must be between 25g and 500g." });
+      }
+
+      const fatG = toFiniteNumberOrNull(rawMacro.fat_g);
+      const fatPct = toFiniteNumberOrNull(rawMacro.fat_pct);
+      const carbsG = toFiniteNumberOrNull(rawMacro.carbs_g);
+      const tdeeKcal = toFiniteNumberOrNull(rawMacro.tdee_kcal);
+      const pal = toFiniteNumberOrNull(rawMacro.pal);
+      const protPerKg = toFiniteNumberOrNull(rawMacro.protein_g_per_kg);
+      const refMode = rawMacro.protein_ref_weight_mode === "adjusted" ? "adjusted" : "current";
+
+      const macroTargetsPayload = {
+        calories,
+        protein_g: proteinG,
+        ...(fatG !== null ? { fat_g: Math.max(10, Math.round(fatG)) } : {}),
+        ...(fatPct !== null ? { fat_pct: Math.max(10, Math.min(60, Math.round(fatPct))) } : {}),
+        ...(carbsG !== null ? { carbs_g: Math.max(0, Math.round(carbsG)) } : {}),
+        ...(tdeeKcal !== null ? { tdee_kcal: Math.round(tdeeKcal) } : {}),
+        ...(pal !== null ? { pal: Math.round(pal * 100) / 100 } : {}),
+        ...(protPerKg !== null ? { protein_g_per_kg: Math.round(protPerKg * 100) / 100 } : {}),
+        protein_ref_weight_mode: refMode,
+      };
+
+      const existingPlan =
+        existingRow?.plan_json && typeof existingRow.plan_json === "object"
+          ? existingRow.plan_json
+          : {};
+      const mergedPlan = {
+        ...existingPlan,
+        macro_targets: macroTargetsPayload,
+      };
+
+      const patch = {
+        calorie_target: calories,
+        protein_target: proteinG,
+        plan_json: mergedPlan,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (body.step_target !== undefined) {
+        const st = Math.round(Number(body.step_target));
+        if (Number.isFinite(st) && st >= 1000 && st <= 50000) {
+          patch.step_target = st;
+        }
+      }
+      if (body.target_weight_kg !== undefined && body.target_weight_kg !== null) {
+        const tw = Number(body.target_weight_kg);
+        if (Number.isFinite(tw) && tw >= 20 && tw <= 400) {
+          patch.target_weight_kg = Math.round(tw * 10) / 10;
+        }
+      }
+      if (body.height_ft !== undefined && body.height_in !== undefined) {
+        const hft = Math.round(Number(body.height_ft));
+        const hin = Math.round(Number(body.height_in));
+        if (Number.isInteger(hft) && hft >= 3 && hft <= 8 && Number.isInteger(hin) && hin >= 0 && hin <= 11) {
+          patch.height_ft = hft;
+          patch.height_in = hin;
+        }
+      }
+
+      const updatedRows = await sbRest(
+        sb,
+        `app_clients?workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}`,
+        {
+          method: "PATCH",
+          body: patch,
+          headers: { Prefer: "return=representation" },
+        }
+      );
       const finalClient = updatedRows?.[0] || { ...existingRow, ...patch };
       return res.status(200).json(await buildOnboardingState(sb, finalClient));
     }
