@@ -17,6 +17,20 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = 26214400,
   allowed_mime_types = ARRAY['application/pdf', 'image/png', 'image/jpeg'];
 
+-- 1b. Private Storage Bucket for Compressed Weekly Check-In Photos (2 MB limit, JPEG/PNG only)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'checkin-photos',
+  'checkin-photos',
+  false,
+  2097152,
+  ARRAY['image/jpeg', 'image/png']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = false,
+  file_size_limit = 2097152,
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png'];
+
 -- 2. Client Profiles, Baseline Intake, Coach Targets & Weekly Plan
 CREATE TABLE IF NOT EXISTS public.app_clients (
   id                  BIGSERIAL PRIMARY KEY,
@@ -83,20 +97,38 @@ CREATE TABLE IF NOT EXISTS public.app_consultation_leads (
   created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 5. Weekly Check-In Submissions (from Paid Members)
+-- 5. Weekly Check-In Submissions & Compressed Progress Photos (from Paid Members)
 CREATE TABLE IF NOT EXISTS public.app_weekly_checkins (
   id                  BIGSERIAL PRIMARY KEY,
   workos_user_id      TEXT NOT NULL REFERENCES public.app_clients(workos_user_id) ON DELETE CASCADE,
+  week_start          DATE,
+  uploaded_date       DATE,
+  weight_kg           NUMERIC(5, 2),
+  front_photo_path    TEXT,
+  side_photo_path     TEXT,
+  back_photo_path     TEXT,
   adherence_score     INTEGER NOT NULL CHECK (adherence_score BETWEEN 1 AND 10),
   sleep_and_energy    TEXT,
   wins_and_obstacles  TEXT,
   metrics_snapshot    JSONB,
   synced_to_crm_at    TIMESTAMPTZ,
-  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE public.app_weekly_checkins
-  ADD COLUMN IF NOT EXISTS metrics_snapshot JSONB;
+  ADD COLUMN IF NOT EXISTS metrics_snapshot JSONB,
+  ADD COLUMN IF NOT EXISTS week_start DATE,
+  ADD COLUMN IF NOT EXISTS uploaded_date DATE,
+  ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(5, 2),
+  ADD COLUMN IF NOT EXISTS front_photo_path TEXT,
+  ADD COLUMN IF NOT EXISTS side_photo_path TEXT,
+  ADD COLUMN IF NOT EXISTS back_photo_path TEXT,
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_weekly_checkins_user_week
+  ON public.app_weekly_checkins(workos_user_id, week_start)
+  WHERE week_start IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS ix_app_weekly_checkins_user
   ON public.app_weekly_checkins(workos_user_id, created_at DESC);

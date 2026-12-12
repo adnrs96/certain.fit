@@ -145,6 +145,45 @@ function toFiniteNumberOrNull(val) {
   return Number.isFinite(n) ? n : null;
 }
 
+function mondayIsoForDate(dateStr) {
+  const parsed = new Date(`${String(dateStr).slice(0, 10)}T12:00:00Z`);
+  const d = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const day = d.getUTCDay(); // 0=Sun..6=Sat
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setUTCDate(d.getUTCDate() + diff);
+  return d.toISOString().slice(0, 10);
+}
+
+async function signStorageReadUrls(sb, bucket, paths, expiresIn = 3600) {
+  const unique = Array.from(new Set(paths.filter(Boolean)));
+  if (unique.length === 0) return {};
+  try {
+    const resp = await fetch(`${sb.url}/storage/v1/object/sign/${bucket}`, {
+      method: "POST",
+      headers: {
+        apikey: sb.key,
+        Authorization: `Bearer ${sb.key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ expiresIn, paths: unique }),
+    });
+    if (!resp.ok) return {};
+    const items = await resp.json();
+    const map = {};
+    for (const item of items || []) {
+      const signed = item?.signedURL || item?.signedUrl;
+      if (item?.path && signed) {
+        map[item.path] = signed.startsWith("http")
+          ? signed
+          : `${sb.url}/storage/v1${signed.startsWith("/") ? "" : "/"}${signed}`;
+      }
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
 async function buildOnboardingState(sb, clientRow) {
   const uid = encodeURIComponent(clientRow.workos_user_id);
   const reports =
@@ -162,6 +201,25 @@ async function buildOnboardingState(sb, clientRow) {
       )) || [];
   } catch {
     dailyCheckins = [];
+  }
+
+  let weeklyCheckins = [];
+  let signedPhotoUrls = {};
+  try {
+    weeklyCheckins =
+      (await sbRest(
+        sb,
+        `app_weekly_checkins?workos_user_id=eq.${uid}&order=created_at.desc&limit=52`
+      )) || [];
+    const photoPaths = [];
+    for (const w of weeklyCheckins) {
+      if (w.front_photo_path) photoPaths.push(w.front_photo_path);
+      if (w.side_photo_path) photoPaths.push(w.side_photo_path);
+      if (w.back_photo_path) photoPaths.push(w.back_photo_path);
+    }
+    signedPhotoUrls = await signStorageReadUrls(sb, "checkin-photos", photoPaths, 3600);
+  } catch {
+    weeklyCheckins = [];
   }
 
   const anyConfirmed = reports.some((r) => r.confirmed_by_coach === true);
@@ -182,8 +240,11 @@ async function buildOnboardingState(sb, clientRow) {
     tier: clientRow.tier || "free",
     coach_directive: clientRow.coach_directive || null,
     targets: {
-      calories: clientRow.calorie_target ?? null,
-      protein: clientRow.protein_target ?? null,
+      calories: clientRow.calorie_target ?? planObj?.macro_targets?.calories ?? null,
+      protein: clientRow.protein_target ?? planObj?.macro_targets?.protein_g ?? null,
+      fat: clientRow.fat_target ?? planObj?.macro_targets?.fat_g ?? null,
+      carbs: clientRow.carbs_target ?? planObj?.macro_targets?.carbs_g ?? null,
+      fat_pct: planObj?.macro_targets?.fat_pct ?? null,
       steps: clientRow.step_target ?? 7500,
       target_weight_kg: targetWeightKg,
       start_weight_kg: startWeightKg,
@@ -227,6 +288,27 @@ async function buildOnboardingState(sb, clientRow) {
       weight_unit: c.weight_unit === "lbs" ? "lbs" : "kg",
       updated_at: c.updated_at || null,
     })),
+    weekly_checkins: weeklyCheckins.map((w) => {
+      const createdDay = String(w.created_at || "").slice(0, 10);
+      const uploadedDate = String(w.uploaded_date || createdDay).slice(0, 10);
+      const weekStart = String(w.week_start || mondayIsoForDate(uploadedDate)).slice(0, 10);
+      return {
+        id: w.id,
+        week_start: weekStart,
+        uploaded_date: uploadedDate,
+        weight_kg: toFiniteNumberOrNull(w.weight_kg),
+        adherence_score: w.adherence_score ?? 8,
+        sleep_and_energy: w.sleep_and_energy || null,
+        wins_and_obstacles: w.wins_and_obstacles || null,
+        front_photo_path: w.front_photo_path || null,
+        side_photo_path: w.side_photo_path || null,
+        back_photo_path: w.back_photo_path || null,
+        front_photo_url: w.front_photo_path ? signedPhotoUrls[w.front_photo_path] || null : null,
+        side_photo_url: w.side_photo_path ? signedPhotoUrls[w.side_photo_path] || null : null,
+        back_photo_url: w.back_photo_path ? signedPhotoUrls[w.back_photo_path] || null : null,
+        created_at: w.created_at || null,
+      };
+    }),
     plan: planObj,
   };
 }
@@ -485,6 +567,31 @@ export default async function handler(req, res) {
       return res.status(200).json(await buildOnboardingState(sb, updated[0]));
     }
 
+    // 6b. GET /api/mobile/reports/:id/download-url (Signed 15-min URL so user can view Blood Report in-app)
+    const viewReportMatch = route.match(/^reports\/(\d+)\/download-url$/);
+    if (viewReportMatch && req.method === "GET") {
+      const reportId = Number(viewReportMatch[1]);
+      const rows = await sbRest(
+        sb,
+        `app_blood_reports?id=eq.${reportId}&workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}&upload_status=eq.uploaded&limit=1`
+      );
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return res.status(404).json({ error: "Blood report not found." });
+      }
+      const row = rows[0];
+      const signedMap = await signStorageReadUrls(sb, "blood-reports", [row.storage_path], 900);
+      const signedUrl = signedMap[row.storage_path];
+      if (!signedUrl) {
+        return res.status(502).json({ error: "Could not generate report view URL." });
+      }
+      return res.status(200).json({
+        id: row.id,
+        filename: row.filename,
+        content_type: row.content_type,
+        url: signedUrl,
+      });
+    }
+
     // 7. DELETE /api/mobile/reports/:id
     const delMatch = route.match(/^reports\/(\d+)$/);
     if (delMatch && (req.method === "DELETE" || req.method === "POST")) {
@@ -531,26 +638,151 @@ export default async function handler(req, res) {
       return res.status(200).json({ saved: true });
     }
 
-    // 9. POST /api/mobile/checkins (Saves Paid-user weekly check-ins + auto-filled metrics!)
+    // 9a. POST /api/mobile/checkins/photo-upload-url (Signed upload URL for compressed weekly Front/Side/Back photo)
+    if (route === "checkins/photo-upload-url" && req.method === "POST") {
+      const body = parseJsonBody(req);
+      await ensureClientRow(sb, identity);
+
+      const pose = String(body.pose || "").trim().toLowerCase();
+      if (!["front", "side", "back"].includes(pose)) {
+        return res.status(400).json({ error: "Invalid pose (expected front, side, or back)." });
+      }
+      const sizeBytes = Number(body.size_bytes || 0);
+      if (!Number.isFinite(sizeBytes) || sizeBytes <= 0 || sizeBytes > 2 * 1024 * 1024) {
+        return res.status(400).json({ error: "Compressed photo must be under 2 MB." });
+      }
+      const contentType = body.content_type === "image/png" ? "image/png" : "image/jpeg";
+      const ext = contentType === "image/png" ? "png" : "jpg";
+      const uploadedDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.uploaded_date || ""))
+        ? String(body.uploaded_date)
+        : new Date().toISOString().slice(0, 10);
+      const weekStart = /^\d{4}-\d{2}-\d{2}$/.test(String(body.week_start || ""))
+        ? String(body.week_start)
+        : mondayIsoForDate(uploadedDate);
+
+      const userHash = crypto.createHash("sha256").update(identity.workosUserId).digest("hex").slice(0, 16);
+      const rand = crypto.randomBytes(6).toString("hex");
+      const storagePath = `${userHash}/${weekStart}_uploaded_${uploadedDate}_${pose}_${rand}.${ext}`;
+
+      const signResp = await fetch(
+        `${sb.url}/storage/v1/object/upload/sign/checkin-photos/${storagePath}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: sb.key,
+            Authorization: `Bearer ${sb.key}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({}),
+        }
+      );
+      if (!signResp.ok) {
+        return res.status(502).json({ error: "Could not prepare photo upload URL." });
+      }
+      const signJson = await signResp.json();
+      const relativeUrl = signJson.url || "";
+      const signedUploadUrl = relativeUrl.startsWith("http")
+        ? relativeUrl
+        : `${sb.url}/storage/v1${relativeUrl.startsWith("/") ? "" : "/"}${relativeUrl}`;
+
+      return res.status(200).json({
+        storage_path: storagePath,
+        upload_url: signedUploadUrl,
+      });
+    }
+
+    // 9b. POST /api/mobile/checkins (Saves/updates Paid-user weekly check-in + compressed Front/Side/Back photo paths!)
     if (route === "checkins" && req.method === "POST") {
       const body = parseJsonBody(req);
       const score = Math.min(10, Math.max(1, Math.round(Number(body.adherence_score || 8))));
       await ensureClientRow(sb, identity);
+
+      const nowIso = new Date().toISOString();
+      const uploadedDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.uploaded_date || ""))
+        ? String(body.uploaded_date)
+        : nowIso.slice(0, 10);
+      const weekStart = /^\d{4}-\d{2}-\d{2}$/.test(String(body.week_start || ""))
+        ? String(body.week_start)
+        : mondayIsoForDate(uploadedDate);
+
       const metricsSnapshot =
         body.metrics_snapshot && typeof body.metrics_snapshot === "object"
           ? body.metrics_snapshot
           : null;
-      await sbRest(sb, "app_weekly_checkins", {
-        method: "POST",
-        body: {
-          workos_user_id: identity.workosUserId,
-          adherence_score: score,
-          sleep_and_energy: String(body.sleep_and_energy || "").trim().slice(0, 1000) || null,
-          wins_and_obstacles: String(body.wins_and_obstacles || "").trim().slice(0, 1500) || null,
-          metrics_snapshot: metricsSnapshot,
+      const weightKg = toFiniteNumberOrNull(body.weight_kg);
+
+      const existingRows = await sbRest(
+        sb,
+        `app_weekly_checkins?workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}&week_start=eq.${weekStart}&limit=1`
+      );
+      const existing = Array.isArray(existingRows) && existingRows.length > 0 ? existingRows[0] : null;
+
+      const userPrefix = `${crypto.createHash("sha256").update(identity.workosUserId).digest("hex").slice(0, 16)}/`;
+      const cleanPath = (val, fallback) => {
+        if (typeof val === "string" && val.startsWith(userPrefix) && !val.includes("..")) {
+          return val;
+        }
+        return fallback || null;
+      };
+
+      const rowPayload = {
+        workos_user_id: identity.workosUserId,
+        week_start: weekStart,
+        uploaded_date: uploadedDate,
+        weight_kg: weightKg !== null && weightKg >= 20 && weightKg <= 400 ? Math.round(weightKg * 100) / 100 : (existing?.weight_kg ?? null),
+        front_photo_path: cleanPath(body.front_photo_path, existing?.front_photo_path),
+        side_photo_path: cleanPath(body.side_photo_path, existing?.side_photo_path),
+        back_photo_path: cleanPath(body.back_photo_path, existing?.back_photo_path),
+        adherence_score: score,
+        sleep_and_energy: String(body.sleep_and_energy || "").trim().slice(0, 1000) || null,
+        wins_and_obstacles: String(body.wins_and_obstacles || "").trim().slice(0, 1500) || null,
+        metrics_snapshot: metricsSnapshot,
+        updated_at: nowIso,
+      };
+
+      let saved;
+      if (existing) {
+        const updated = await sbRest(
+          sb,
+          `app_weekly_checkins?id=eq.${existing.id}&workos_user_id=eq.${encodeURIComponent(identity.workosUserId)}`,
+          {
+            method: "PATCH",
+            body: rowPayload,
+            headers: { Prefer: "return=representation" },
+          }
+        );
+        saved = updated?.[0] || { ...existing, ...rowPayload };
+      } else {
+        const inserted = await sbRest(sb, "app_weekly_checkins", {
+          method: "POST",
+          body: rowPayload,
+          headers: { Prefer: "return=representation" },
+        });
+        saved = inserted?.[0] || rowPayload;
+      }
+
+      const signPaths = [saved.front_photo_path, saved.side_photo_path, saved.back_photo_path].filter(Boolean);
+      const signedMap = await signStorageReadUrls(sb, "checkin-photos", signPaths, 3600);
+
+      return res.status(200).json({
+        saved: true,
+        weekly_checkin: {
+          id: saved.id || null,
+          week_start: weekStart,
+          uploaded_date: uploadedDate,
+          weight_kg: toFiniteNumberOrNull(saved.weight_kg),
+          adherence_score: saved.adherence_score ?? score,
+          sleep_and_energy: saved.sleep_and_energy || null,
+          wins_and_obstacles: saved.wins_and_obstacles || null,
+          front_photo_path: saved.front_photo_path || null,
+          side_photo_path: saved.side_photo_path || null,
+          back_photo_path: saved.back_photo_path || null,
+          front_photo_url: saved.front_photo_path ? signedMap[saved.front_photo_path] || null : null,
+          side_photo_url: saved.side_photo_path ? signedMap[saved.side_photo_path] || null : null,
+          back_photo_url: saved.back_photo_path ? signedMap[saved.back_photo_path] || null : null,
+          created_at: saved.created_at || nowIso,
         },
       });
-      return res.status(200).json({ saved: true });
     }
 
     // 10. PUT / POST / GET /api/mobile/daily-checkin (1 unique row per user per day in public.checkins, editable in place)

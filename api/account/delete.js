@@ -141,6 +141,23 @@ export default async function handler(req, res) {
           }
         }
       }
+      const chkResp = await fetch(
+        `${sbUrl}/rest/v1/app_weekly_checkins?workos_user_id=eq.${encodeURIComponent(claims.sub)}&select=front_photo_path,side_photo_path,back_photo_path`,
+        { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, Accept: "application/json" } }
+      );
+      if (chkResp.ok) {
+        const chkRows = await chkResp.json();
+        for (const c of chkRows || []) {
+          for (const p of [c.front_photo_path, c.side_photo_path, c.back_photo_path]) {
+            if (p) {
+              await fetch(`${sbUrl}/storage/v1/object/checkin-photos/${p}`, {
+                method: "DELETE",
+                headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+              });
+            }
+          }
+        }
+      }
       await fetch(
         `${sbUrl}/rest/v1/app_clients?workos_user_id=eq.${encodeURIComponent(claims.sub)}`,
         { method: "DELETE", headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } }
